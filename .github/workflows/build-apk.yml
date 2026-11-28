@@ -28,10 +28,13 @@ jobs:
           npx cap sync
       - name: Mettre le logo EduBF
         run: |
-          if [ -f logo.png ]; then
+          LOGO=$(ls *.png 2>/dev/null | head -n 1)
+          echo "Logo trouve: $LOGO"
+          if [ -n "$LOGO" ]; then
+            cp "$LOGO" logo.png
             for d in "mipmap-mdpi 48" "mipmap-hdpi 72" "mipmap-xhdpi 96" "mipmap-xxhdpi 144" "mipmap-xxxhdpi 192"; do
               set -- $d; mkdir -p android/app/src/main/res/$1;
-              python3 -c "import sys; from PIL import Image; im=Image.open('logo.png').convert('RGB').resize(($2,$2)); im.save('android/app/src/main/res/$1/ic_launcher.png'); im.save('android/app/src/main/res/$1/ic_launcher_round.png')";
+              python3 -c "from PIL import Image; im=Image.open('logo.png').convert('RGB').resize(($2,$2)); im.save('android/app/src/main/res/$1/ic_launcher.png'); im.save('android/app/src/main/res/$1/ic_launcher_round.png')";
             done
           fi
       - name: Corriger les doublons
