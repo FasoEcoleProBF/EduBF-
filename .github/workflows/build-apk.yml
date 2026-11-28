@@ -19,12 +19,21 @@ jobs:
           cp index.html EduBF/
           cp manifest.json EduBF/
           npm init -y
+          pip install pillow -q
           npm install @capacitor/core @capacitor/cli @capacitor/android
       - name: Creer le projet Android
         run: |
           npx cap init EduBF com.edubf.app --web-dir=EduBF
           npx cap add android
           npx cap sync
+      - name: Mettre le logo EduBF
+        run: |
+          if [ -f logo.png ]; then
+            for d in "mipmap-mdpi 48" "mipmap-hdpi 72" "mipmap-xhdpi 96" "mipmap-xxhdpi 144" "mipmap-xxxhdpi 192"; do
+              set -- $d; mkdir -p android/app/src/main/res/$1;
+              python3 -c "import sys; from PIL import Image; im=Image.open('logo.png').convert('RGB').resize(($2,$2)); im.save('android/app/src/main/res/$1/ic_launcher.png'); im.save('android/app/src/main/res/$1/ic_launcher_round.png')";
+            done
+          fi
       - name: Corriger les doublons
         run: |
           echo "configurations.all { exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8' }" >> android/app/build.gradle
