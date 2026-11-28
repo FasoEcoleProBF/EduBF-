@@ -28,7 +28,7 @@ jobs:
           npx cap sync
       - name: Mettre le logo EduBF
         run: |
-          LOGO=$(ls *.png 2>/dev/null | head -n 1)
+          LOGO=$(ls -t *.png 2>/dev/null | head -n 1)
           echo "Logo trouve: $LOGO"
           if [ -n "$LOGO" ]; then
             cp "$LOGO" logo.png
