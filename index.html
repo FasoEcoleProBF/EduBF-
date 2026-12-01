@@ -4215,13 +4215,13 @@ setTimeout(function(){ try{ EDUBF_voirRegistre(); }catch(e){} }, 3000);
       overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column';
       overlay.innerHTML='<div style="display:flex;gap:6px;padding:8px;background:#0a6b2e;color:#fff;align-items:center;flex-wrap:wrap">'
         +'<span style="flex:1 1 100%;font-weight:700;font-size:14px">📄 '+(title||'Document')+'</span>'
-        +'<button id="edubf-print-btn" style="background:#fff;color:#0a6b2e;border:none;border-radius:8px;padding:8px 10px;font-weight:700;font-size:13px;flex:1 1 auto;white-space:nowrap">🖨️ Imprimer / Télécharger</button>'
+        +'<button id="edubf-print-btn" style="background:#fff;color:#0a6b2e;border:none;border-radius:8px;padding:8px 10px;font-weight:700;font-size:13px;flex:1 1 auto;white-space:nowrap">🖨️ Imprimer</button>'
         +'<button id="edubf-print-share" style="background:#ff9800;color:#fff;border:none;border-radius:8px;padding:8px 10px;font-weight:700;font-size:13px;flex:1 1 auto;white-space:nowrap">📤 Partager / PDF</button>'
         +'<button id="edubf-print-close" style="background:#333;color:#fff;border:none;border-radius:8px;padding:8px 10px;font-weight:700;font-size:13px;flex:1 1 auto;white-space:nowrap">✕ Fermer</button></div>'
         +'<div style="padding:8px;background:#f0f0f0;font-size:12px;color:#333">Vérifie ton document ici. Touche <b>Imprimer</b> en haut ou en bas. Pour revenir, touche toujours <b>⬅ Retour</b> en bas, ne touche pas au bouton retour du téléphone.</div>'
         +'<div style="position:fixed;left:0;right:0;bottom:0;z-index:100000;display:flex;gap:8px;padding:10px;background:#0a6b2e">'
         +'<button id="edubf-retour-bas" style="flex:1;background:#fff;color:#0a6b2e;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:16px">⬅ Retour à la rubrique</button>'
-        +'<button id="edubf-print-bas" style="flex:1;background:#ff9800;color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:16px">🖨️ Imprimer / Télécharger ici</button></div>';
+        +'<button id="edubf-print-bas" style="flex:1;background:#ff9800;color:#fff;border:none;border-radius:10px;padding:14px;font-weight:700;font-size:16px">🖨️ Imprimer ici</button></div>';
       var frame=document.createElement('iframe');
       frame.style.cssText='flex:1;width:100%;border:none;background:#fff;padding-bottom:70px';
       overlay.appendChild(frame);
@@ -4231,7 +4231,9 @@ setTimeout(function(){ try{ EDUBF_voirRegistre(); }catch(e){} }, 3000);
       document.getElementById('edubf-print-close').onclick=function(){ overlay.remove(); };
       var btnRetour=document.getElementById('edubf-retour-bas'); if(btnRetour) btnRetour.onclick=function(){ overlay.remove(); };
       var btnPrintBas=document.getElementById('edubf-print-bas'); if(btnPrintBas) btnPrintBas.onclick=function(){
-        EDUBF_telechargerDoc(html,title);
+        try{ frame.contentWindow.focus(); frame.contentWindow.print(); }catch(e){
+          alert('Si rien ne s’ouvre, touche les 3 points en haut à droite du téléphone, puis Partager, puis Imprimer. Pour revenir, touche Retour en bas.');
+        }
       };
       document.getElementById('edubf-print-share').onclick=function(){
         try{
@@ -4247,7 +4249,7 @@ setTimeout(function(){ try{ EDUBF_voirRegistre(); }catch(e){} }, 3000);
         }catch(e){ alert('Touche Ouvrir dans Chrome pour imprimer.'); }
       };
       document.getElementById('edubf-print-btn').onclick=function(){
-        EDUBF_telechargerDoc(html,title);
+        try{ frame.contentWindow.focus(); frame.contentWindow.print(); }catch(e){ alert('Touche Imprimer de nouveau, ou utilise le menu du téléphone.'); }
       };
       // Petit délai : on laisse le document se charger, on n'ouvre PAS la fenêtre Télécharger
     }catch(e){
@@ -4266,7 +4268,230 @@ setTimeout(function(){ try{ EDUBF_voirRegistre(); }catch(e){} }, 3000);
       if(t.indexOf('élève enregistré')>=0 && el.children.length===0 && !el.dataset.f68){ el.dataset.f68='1'; setTimeout(function(){ el.style.display='none'; }, 2000); }
     });
   }, 800);
-  /* FIX IMPRESSION : ancien piège supprimé - il envoyait vers Chrome et faisait perdre le document généré */
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('button,a'); if(!b) return;
+    var t=(b.textContent||'').toLowerCase();
+    if(t.indexOf('imprimer')>=0 && navigator.userAgent.indexOf('wv')>=0){
+      e.preventDefault(); e.stopPropagation();
+      window.location.href='intent://fasoecoleprobf.github.io/EduBF-/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://fasoecoleprobf.github.io/EduBF-/')+';end';
+    }
+  }, true);
+})();
+</script>
+
+<!-- PATCH V69 : Écran organisé pour la 2e application -->
+<style>
+  /* 1. La page ne passe plus sous le menu du bas */
+  body{ padding-bottom: 140px !important; padding-top: 0 !important; }
+  /* 2. Le haut EduBF reste toujours visible */
+  .ph, header, #topbar{ position: sticky !important; top: 0 !important; z-index: 9000 !important; background: #14532d !important; }
+  /* 3. Le menu du bas : fond blanc, pas transparent, ne cache plus */
+  nav, .bottom-nav, #nav-bottom, .tabbar{
+    position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    background: #ffffff !important; border-top: 2px solid #14532d !important;
+    z-index: 9500 !important; height: 70px !important;
+  }
+  /* 4. Les 2 boutons Retour en haut ne se chevauchent plus : un seul, toujours visible */
+  .btn-retour-fixe{
+    position: fixed !important; top: 64px !important; left: 10px !important; z-index: 9600 !important;
+    background: #14532d !important; color: #fff !important; border: 0 !important;
+    padding: 10px 14px !important; border-radius: 20px !important; font-weight: 800 !important; font-size: 15px !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35) !important;
+  }
+  /* 5. Bouton pour remonter en haut, toujours visible */
+  .btn-haut-fixe{
+    position: fixed !important; bottom: 84px !important; right: 12px !important; z-index: 9600 !important;
+    background: #f59e0b !important; color: #000 !important; border: 0 !important;
+    width: 52px !important; height: 52px !important; border-radius: 50% !important;
+    font-size: 22px !important; font-weight: 900 !important; box-shadow: 0 2px 10px rgba(0,0,0,.35) !important;
+  }
+</style>
+<script>
+(function(){
+  // Enlever les doublons de boutons Retour qui s'empilent en haut
+  function nettoyerRetours(){
+    var btns = Array.from(document.querySelectorAll('button, a')).filter(function(b){
+      var t=(b.textContent||'').toLowerCase();
+      return t.indexOf('retour tableau')>=0 || t.indexOf('retour plus')>=0;
+    });
+    // On garde seulement le premier, les autres on les cache
+    btns.slice(1).forEach(function(b){ b.style.display='none'; });
+    if(btns[0] && !btns[0].classList.contains('btn-retour-fixe')){
+      btns[0].classList.add('btn-retour-fixe');
+      btns[0].textContent='← Retour';
+    }
+  }
+  // Créer les 2 boutons fixes une seule fois
+  function creerBoutons(){
+    if(!document.getElementById('edubf-retour-fixe')){
+      var r=document.createElement('button');
+      r.id='edubf-retour-fixe'; r.className='btn-retour-fixe'; r.textContent='← Retour';
+      r.onclick=function(){
+        try{ history.back(); }catch(e){}
+        setTimeout(function(){ window.scrollTo({top:0, behavior:'smooth'}); }, 200);
+      };
+      document.body.appendChild(r);
+    }
+    if(!document.getElementById('edubf-haut-fixe')){
+      var h=document.createElement('button');
+      h.id='edubf-haut-fixe'; h.className='btn-haut-fixe'; h.textContent='↑';
+      h.title='Remonter en haut';
+      h.onclick=function(){ window.scrollTo({top:0, behavior:'smooth'}); };
+      document.body.appendChild(h);
+    }
+  }
+  setInterval(function(){ nettoyerRetours(); creerBoutons(); }, 1000);
+  creerBoutons();
+})();
+</script>
+
+<!-- PATCH V70 : Retour en bas, icones degagees, Tableau de bord visible -->
+<style>
+  /* Retour ne reste PLUS en haut : il descend en bas a gauche, au-dessus du menu */
+  .btn-retour-fixe{
+    top:auto !important; bottom:82px !important; left:10px !important; right:auto !important;
+    z-index:9600 !important; background:#14532d !important;
+  }
+  /* Fleche haut : a gauche aussi, AU-DESSUS du Retour, loin du cadenas qui est a droite */
+  .btn-haut-fixe{
+    top:auto !important; bottom:136px !important; left:12px !important; right:auto !important;
+    width:48px !important; height:48px !important; z-index:9600 !important;
+  }
+  /* Grand espace en bas : on voit tout, meme Parametres, au-dessus du menu + des 2 boutons */
+  body{ padding-bottom:200px !important; }
+  main, #main, .container, .content, .page{ padding-bottom:40px !important; }
+  /* Le titre Tableau de bord ne doit plus etre cache : petit espace en haut du contenu */
+  .dashboard, #dashboard, [data-page="dashboard"]{ padding-top:12px !important; }
+  /* Les icones des rubriques descendent : elles ne montent plus sous le haut de page */
+  .grid, .cards, .menu-grid, .quick, .acces-rapide{ margin-top:14px !important; }
+  /* Le menu du bas reste fin et blanc, il ne cache plus Notes */
+  nav, .bottom-nav, #nav-bottom, .tabbar{ height:64px !important; }
+</style>
+<script>
+(function(){
+  // V70 : si un bouton Retour d'origine est encore en haut, on le cache, on garde seulement le bouton fixe en bas
+  setInterval(function(){
+    try{
+      var all = Array.from(document.querySelectorAll('button, a'));
+      all.forEach(function(b){
+        var t=(b.textContent||'').toLowerCase().trim();
+        if((t.indexOf('retour tableau')>=0 || t.indexOf('retour plus')>=0) && !b.classList.contains('btn-retour-fixe')){
+          b.style.display='none';
+        }
+      });
+    }catch(e){}
+  }, 1000);
+})();
+</script>
+
+<!-- PATCH V71 : Remonter le menu du bas pour laisser les 3 touches du telephone libres -->
+<style>
+  /* Le menu EduBF monte : il ne touche plus les touches du telephone */
+  nav, .bottom-nav, #nav-bottom, .tabbar{
+    bottom: 0 !important;
+    height: 64px !important;
+    padding-bottom: env(safe-area-inset-bottom, 14px) !important;
+    padding-top: 4px !important;
+    margin-bottom: 0 !important;
+  }
+  /* Le contenu remonte aussi : on voit tout avant le menu */
+  body{ padding-bottom: 280px !important; }
+  /* Les 2 boutons flottants montent aussi, pour ne pas toucher le menu */
+  .btn-retour-fixe{
+    bottom: 92px !important; left: 10px !important;
+  }
+  .btn-haut-fixe{
+    bottom: 152px !important; left: 12px !important;
+  }
+  /* Espace en bas de la liste : Parametres ne touche plus le menu */
+  .dashboard, #dashboard, [data-page="dashboard"]{ padding-bottom: 60px !important; }
+</style>
+<script>
+(function(){
+  // V71 : on pousse le menu EduBF un peu vers le haut si le telephone met ses touches par-dessus
+  function remonterMenu(){
+    try{
+      var navs = document.querySelectorAll('nav, .bottom-nav, #nav-bottom, .tabbar');
+      navs.forEach(function(n){
+        n.style.setProperty('bottom','0px','important');
+        n.style.setProperty('padding-bottom','14px','important');
+      });
+    }catch(e){}
+  }
+  setInterval(remonterMenu, 1500);
+  remonterMenu();
+})();
+</script>
+
+<!-- FIX V90 : Bouton Valider ne reagit pas - cause = IDs differents entre le formulaire 7 champs et l'ancien JS -->
+<script>
+(function(){
+  function trouverEcran(){
+    return document.getElementById('licence-ecran') || document.querySelector('[id*="licence"]');
+  }
+  function afficherMsg(txt){
+    var m=document.getElementById('licence-msg');
+    if(m){ m.style.display='block'; m.textContent=txt; }
+    var i=document.getElementById('lic-info');
+    if(i){ i.style.display='block'; i.textContent=txt; }
+    try{ alert(txt); }catch(e){}
+  }
+  function validerV90(){
+    try{
+      var ecran=trouverEcran();
+      var inputs=ecran ? ecran.querySelectorAll('input') : document.querySelectorAll('input');
+      // Formulaire 7 champs : 0 Gmail, 1 Mot de passe, 2 Nom, 3 WhatsApp, 4 Ecole, 5 CEB, 6 Code
+      // Ancien formulaire 3 champs : 0 Gmail, 1 Mot de passe, 2 Code
+      var vals=[];
+      inputs.forEach(function(el){ vals.push((el.value||'').trim()); });
+      var gmail='', mdp='', code='';
+      var gEl=document.getElementById('lic-gmail')||document.getElementById('licence-gmail')||document.getElementById('f-gmail')||document.getElementById('gmail');
+      var cEl=document.getElementById('lic-code')||document.getElementById('licence-code')||document.getElementById('f-code')||document.getElementById('code');
+      if(gEl) gmail=(gEl.value||'').trim().toLowerCase();
+      if(cEl) code=(cEl.value||'').trim().toUpperCase();
+      if(!gmail && vals.length) gmail=(vals[0]||'').toLowerCase();
+      if(!code && vals.length>=3){
+        // dernier champ = code dans les 2 formulaires
+        code=(vals[vals.length-1]||'').toUpperCase();
+      }
+      if(!gmail || gmail.indexOf('@')<0 || gmail.indexOf('.')<0){
+        afficherMsg('Mets un Gmail valide, exemple : exemple@gmail.com');
+        return false;
+      }
+      if(!/^EDU-[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(code)){
+        afficherMsg('Code incorrect. Mets un code comme : EDU-59J-8UR (EDU - 3 lettres/chiffres - 3 lettres/chiffres)');
+        return false;
+      }
+      // Sauvegarde - plusieurs cles pour compatibilite
+      var lic={gmail:gmail, code:code, date:new Date().toISOString(), debut:new Date().toISOString(), fin:new Date(Date.now()+365*24*3600*1000).toISOString()};
+      try{
+        localStorage.setItem('edubf_licence_v48', JSON.stringify(lic));
+        localStorage.setItem('edubf_licence', JSON.stringify(lic));
+        localStorage.setItem('EDUBF_LICENCE', JSON.stringify(lic));
+        localStorage.setItem('edubf_licence_valide','1');
+      }catch(e){}
+      if(ecran){ ecran.style.display='none'; ecran.style.pointerEvents='none'; }
+      var lock=document.getElementById('lock-screen'); if(lock){ lock.style.display='none'; }
+      // Affiche le contenu principal
+      document.body.classList.add('licence-ok');
+      afficherMsg('Licence validee. Bienvenue dans EduBF !');
+      try{ window.scrollTo(0,0); }catch(e){}
+      return true;
+    }catch(err){
+      afficherMsg('Erreur : '+err.message);
+      return false;
+    }
+  }
+  window.LIC_valider=validerV90;
+  window.validerLicence=validerV90;
+  // Branche TOUS les boutons Valider ma licence, meme si onclick est casse
+  function brancher(){
+    var btns=document.querySelectorAll('button');
+    btns.forEach(function(b){
+      var t=(b.textContent||'');
+      if(t.indexOf('Valider ma licence')!==-1 && !b.getAttribute('data-v90')){
+        b.setAttribute('data-v90','1');
+        b.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); validerV90(); }, true);
       }
     });
   }
@@ -5187,118 +5412,56 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
     var titre=nom + (ecole?'_'+ecole:'');
     var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+titre+'</title><style>body{font-family:Arial;padding:14px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:6px}</style></head><body><h2>'+titre.replace(/_/g,' ')+'</h2>'+contenu+'
 <script>
-/* ===== FIX IMPRESSION V71 - Générer puis Imprimer pour TOUS les documents =====
-   Cause trouvée : 1) frame.print() fait sauter l'APK Free HTML to APK
-   2) un vieux script envoyait tout clic "Imprimer" vers Chrome = retour accueil + document perdu
-   3) Partager avec fichier .html était refusé par beaucoup de téléphones
-   Solution : on ne fait PLUS frame.print(). On télécharge le document généré.
-   L'utilisateur l'ouvre dans Téléchargements / Chrome et touche Imprimer là-bas. Ça ne saute plus.
-*/
+/* V56 - Impression APK : l'APK bloque le téléchargement blob. On montre le document en plein écran dans l'APK avec Partager, qui marche. */
 (function(){
-  if(window.__FIX_IMP_V71) return; window.__FIX_IMP_V71 = true;
-
-  // Garde le dernier document généré, pour que Imprimer retrouve toujours quelque chose
-  window._EDUBF_LAST_DOC = null;
-
-  window.EDUBF_telechargerDoc = function(html, title){
+  try{ window.OP_ORIGINAL = window.OP; }catch(e){}
+  function isAPK(){ try{ var ua=navigator.userAgent||''; return /wv|WebView|Free HTML|HtmlToApk/i.test(ua) || (window.location.href.indexOf('file:')===0); }catch(e){ return false; } }
+  function closeOverlay(){ var o=document.getElementById('edubf-print-overlay'); if(o) o.remove(); }
+  window.OP = function(html,title){
     try{
-      var nom = (title||'EDUBF_document').replace(/[^a-zA-Z0-9_\- ]/g,'_').replace(/ +/g,'_');
-      var blob = new Blob([html], {type:'text/html;charset=utf-8'});
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = nom + '.html';
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 8000);
-      alert('✅ Document téléchargé : ' + nom + '.html\n\n1. Ouvre l\'application Fichiers / Téléchargements\n2. Touche le fichier\n3. Touche les 3 points, puis Imprimer ou Enregistrer en PDF');
-    }catch(e){ alert('Touche Télécharger de nouveau.'); }
-  };
-
-  window.EDUBF_partagerDoc = function(html, title){
-    var nom = (title||'EDUBF').replace(/[^a-zA-Z0-9_\- ]/g,'_') + '.html';
-    try{
-      var blob = new Blob([html], {type:'text/html;charset=utf-8'});
-      var file = new File([blob], nom, {type:'text/html'});
-      if(navigator.share){
-        // Essai 1 : partager le fichier
-        if(navigator.canShare && navigator.canShare({files:[file]})){
-          navigator.share({title:title||'EDUBF', files:[file]}).then(function(){}, function(){
-            // Si l'utilisateur annule ou si ça échoue : on télécharge à la place
-            EDUBF_telechargerDoc(html, title);
-          });
-          return;
+      if(!isAPK()){ return window.OP_ORIGINAL(html,title); }
+      // --- Mode APK : plein écran + Partager ---
+      closeOverlay();
+      var safeTitle=(title||'document').replace(/[^a-zA-Z0-9À-ÿ_-]/g,'_');
+      var overlay=document.createElement('div');
+      overlay.id='edubf-print-overlay';
+      overlay.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;display:flex;flex-direction:column;';
+      overlay.innerHTML='<div style="background:#0a6b2e;color:#fff;padding:12px;text-align:center;font-weight:800">📄 Document prêt — '+safeTitle+'</div>'
+        +'<div style="padding:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:#f2f2f2">'
+        +'<button id="edubf-share-btn" style="background:#25D366;color:#fff;border:none;padding:14px 18px;border-radius:10px;font-size:16px;font-weight:800">📤 Partager / Imprimer</button>'
+        +'<button id="edubf-chrome-btn" style="background:#1565c0;color:#fff;border:none;padding:14px 18px;border-radius:10px;font-size:16px;font-weight:800">🌐 Ouvrir dans Chrome</button>'
+        +'<button id="edubf-close-btn" style="background:#eee;border:none;padding:14px 18px;border-radius:10px;font-size:16px">✕ Fermer</button></div>'
+        +'<div style="padding:8px;color:#555;font-size:13px;text-align:center">Touche <b>Partager</b> puis choisis <b>Chrome</b> ou <b>WhatsApp</b> pour ouvrir et imprimer. Si Partager ne s’ouvre pas, touche <b>Ouvrir dans Chrome</b>.</div>'
+        +'<iframe id="edubf-print-iframe" style="flex:1;width:100%;border:none"></iframe>';
+      document.body.appendChild(overlay);
+      var fr=document.getElementById('edubf-print-iframe');
+      try{ var d=fr.contentWindow.document; d.open(); d.write(html); d.close(); }catch(e){}
+      document.getElementById('edubf-close-btn').onclick=function(){ closeOverlay(); };
+      document.getElementById('edubf-chrome-btn').onclick=function(){
+        try{ var url='https://fasoecoleprobf.github.io/EduBF-/'; window.location.href='intent://fasoecoleprobf.github.io/EduBF-/#Intent;scheme=https;package=com.android.chrome;end'; }catch(e){}
+        setTimeout(function(){ try{ window.open('https://fasoecoleprobf.github.io/EduBF-/','_blank'); }catch(e){} },600);
+      };
+      document.getElementById('edubf-share-btn').onclick=function(){
+        try{
+          var file=new File([html], safeTitle+'.html', {type:'text/html'});
+          if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+            navigator.share({title:safeTitle, text:'Document EDUBF : '+safeTitle, files:[file]}).catch(function(){ fallbackShare(); });
+          } else if(navigator.share){
+            navigator.share({title:safeTitle, text:'Document EDUBF : '+safeTitle}).catch(function(){ fallbackShare(); });
+          } else { fallbackShare(); }
+        }catch(e){ fallbackShare(); }
+        function fallbackShare(){
+          try{
+            var blob=new Blob([html],{type:'text/html'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=safeTitle+'.html'; document.body.appendChild(a); a.click(); a.remove();
+            alert('Fichier téléchargé : '+safeTitle+'.html — Ouvre-le dans Téléchargements puis dans Chrome pour imprimer.');
+          }catch(e2){ alert('Touche Ouvrir dans Chrome, puis Générer et Imprimer dans Chrome.'); }
         }
-        // Essai 2 : partager en texte (marche sur plus de téléphones)
-        navigator.share({title:title||'EDUBF', text:'Document EDUBF : '+(title||'')+' - Touche Télécharger pour l\'avoir en fichier.'}).then(function(){}, function(){
-          EDUBF_telechargerDoc(html, title);
-        });
-        return;
-      }
-    }catch(e){}
-    // Pas de Partager sur ce téléphone : on télécharge
-    EDUBF_telechargerDoc(html, title);
-  };
-
-  // Nettoie le HTML à imprimer : enlève les boutons Imprimer / Générer / scripts qui sont DANS le document
-  function nettoyerHTML(html){
-    try{
-      html = html.replace(/<script[\s\S]*?<\/script>/gi, '');
-      html = html.replace(/<button[\s\S]*?<\/button>/gi, '');
-      html = html.replace(/onclick="[^"]*"/gi, '');
-      html = html.replace(/onclick='[^']*'/gi, '');
-    }catch(e){}
-    return html;
-  }
-
-  var OP_avant = window.OP;
-  window.OP = function(html, title){
-    try{ html = nettoyerHTML(String(html||'')); }catch(e){}
-    window._EDUBF_LAST_DOC = {html: html, title: title||'EDUBF'};
-    try{ try{ localStorage.setItem('edubf_bienvenue_vu','1'); }catch(e){} }catch(e){}
-    // Enlève les anciens écrans d'impression
-    try{
-      var o=document.getElementById('edubf-print-overlay'); if(o) o.remove();
-      var o2=document.getElementById('dl-fallback'); if(o2) o2.remove();
-      var o3=document.getElementById('print-frame'); if(o3) o3.remove();
-    }catch(e){}
-    try{ html = html.replace('</head>','<style>*{-webkit-print-color-adjust:exact;print-color-adjust:exact} @media print{ .no-print{display:none!important} }</style></head>'); }catch(e){}
-    var overlay=document.createElement('div');
-    overlay.id='edubf-print-overlay';
-    overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column';
-    overlay.innerHTML =
-      '<div style="display:flex;gap:6px;padding:8px;background:#0a6b2e;color:#fff;align-items:center;flex-wrap:wrap">'
-      +'<span style="flex:1 1 100%;font-weight:700;font-size:14px">📄 '+(title||'Document')+'</span>'
-      +'<button id="edubf-print-btn" class="no-print" style="background:#fff;color:#0a6b2e;border:none;border-radius:8px;padding:10px;font-weight:800;font-size:14px;flex:1">🖨️ Imprimer / Télécharger</button>'
-      +'<button id="edubf-print-share" class="no-print" style="background:#ff9800;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:800;font-size:14px;flex:1">📤 Partager / PDF</button>'
-      +'<button id="edubf-print-close" class="no-print" style="background:#333;color:#fff;border:none;border-radius:8px;padding:10px;font-weight:800;font-size:14px;flex:1">✕ Fermer</button></div>'
-      +'<div style="padding:8px;background:#f0f0f0;font-size:13px;color:#333">✅ Ton document est généré. Vérifie-le ici.<br>Pour imprimer : touche <b>Imprimer / Télécharger</b>, puis ouvre le fichier dans <b>Téléchargements</b> et touche <b>Imprimer</b>. Ça ne saute plus.</div>'
-      +'<div style="position:fixed;left:0;right:0;bottom:0;z-index:100000;display:flex;gap:8px;padding:10px;background:#0a6b2e">'
-      +'<button id="edubf-retour-bas" style="flex:1;background:#fff;color:#0a6b2e;border:none;border-radius:10px;padding:14px;font-weight:800;font-size:16px">⬅ Retour à la rubrique</button>'
-      +'<button id="edubf-print-bas" style="flex:1;background:#ff9800;color:#fff;border:none;border-radius:10px;padding:14px;font-weight:800;font-size:16px">🖨️ Imprimer / Télécharger ici</button></div>';
-    var frame=document.createElement('iframe');
-    frame.style.cssText='flex:1;width:100%;border:none;background:#fff;padding-bottom:80px';
-    overlay.appendChild(frame);
-    document.body.appendChild(overlay);
-    try{
-      var doc=frame.contentWindow.document; doc.open(); doc.write(html); doc.close();
-      try{ if(title) doc.title=title; }catch(e){}
-    }catch(e){}
-    function fermer(){ try{ overlay.remove(); }catch(e){} }
-    document.getElementById('edubf-print-close').onclick=fermer;
-    document.getElementById('edubf-retour-bas').onclick=fermer;
-    document.getElementById('edubf-print-btn').onclick=function(){ EDUBF_telechargerDoc(html, title); };
-    document.getElementById('edubf-print-bas').onclick=function(){ EDUBF_telechargerDoc(html, title); };
-    document.getElementById('edubf-print-share').onclick=function(){ EDUBF_partagerDoc(html, title); };
-  };
-
-  // Sécurité : si un vieux bouton appelle encore frame.print, on le transforme en téléchargement
-  window.EDUBF_imprimerDernier = function(){
-    if(window._EDUBF_LAST_DOC){ EDUBF_telechargerDoc(window._EDUBF_LAST_DOC.html, window._EDUBF_LAST_DOC.title); }
-    else { alert('Touche Générer d\'abord, puis Imprimer.'); }
+      };
+    }catch(e){ try{ return window.OP_ORIGINAL(html,title); }catch(e2){} }
   };
 })();
 </script>
-</body>
-</html>';
+</body></html>';
     if(window.OP) window.OP(html, titre);
   };
 })();
