@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestionnaire EDUBF V62 - Séparé</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2;padding:14px}
+.box{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+h1{color:#ff6a00;margin:0;font-size:24px} h2{font-size:18px;margin:0 0 10px}
+label{font-weight:800;font-size:14px;display:block;margin:10px 0 2px}
+input,textarea{width:100%;padding:13px;border-radius:9px;border:1px solid #999;font-size:16px;margin:2px 0 6px}
+button{width:100%;padding:13px;border:none;border-radius:9px;font-weight:800;font-size:15px;margin:6px 0;cursor:pointer}
+.b-orange{background:#ff6a00;color:#fff} .b-green{background:#1a5c2a;color:#fff} .b-red{background:#c00;color:#fff} .b-grey{background:#eee;color:#222} .b-blue{background:#1565c0;color:#fff}
+.ligne{background:#f9f9f9;border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0}
+.petit{font-size:13px;color:#555;line-height:1.4} .badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.actif{background:#d4edda;color:#155724} .bloque{background:#f8d7da;color:#721c24}
+.stat{display:flex;gap:8px} .stat div{flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 1px 5px #0001} .stat b{font-size:22px;display:block}
+#verrou{position:fixed;inset:0;background:#ff6a00;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:9999;text-align:center;color:#fff}
+#verrou input{text-align:center;font-size:22px;letter-spacing:4px}
+.hidden{display:none}
+.numero{display:inline-block;background:#ff6a00;color:#fff;width:26px;height:26px;border-radius:50%;text-align:center;line-height:26px;font-size:14px;margin-right:6px}
+</style></head><body>
+<div id="verrou"><div style="font-size:60px">🔒</div><h1 style="color:#fff">Gestionnaire EDUBF - SÉPARÉ</h1><p>Seul le gestionnaire entre ici.<br>Ce Gestionnaire est séparé de l'application EDUBF.<br>Entre ton code :</p><input id="codeGestionnaire" type="password" inputmode="numeric" placeholder="••••"><button onclick="deverrouiller()" style="background:#fff;color:#ff6a00">✅ ENTRER</button></div>
+
+<div id="app" class="hidden">
+<div class="box"><h1>🟠 Gestionnaire EDUBF V62 - SÉPARÉ</h1><p class="petit">Ce Gestionnaire est séparé de l'application. Il ne vit que sur ton lien. Les clients ne le voient jamais.<br>Lien à épingler dans WhatsApp : <b>.../gestionnaire.html</b></p>
+<div class="stat"><div><b id="nTotal">0</b>Total</div><div><b id="nActif">0</b>Actives</div><div><b id="nBloque">0</b>Bloquées</div><div><b id="nExpire">0</b>Expirées</div></div></div>
+
+<div class="box" style="background:#fff3cd;border:2px solid #ff9800"><h2>📥 1) NE PAS PERDRE MES 18 PERSONNES - IMPORTER</h2><p class="petit">Garde ton ancien lien ouvert. Recopie chaque personne, une par ligne, avec les 6 cases, séparées par | :<br><b>Gmail | Nom | WhatsApp | École / CEB | Code TEL | Code EDU</b><br>Si tu n'as pas Code TEL / Code EDU, laisse vide, on va les créer.</p>
+<textarea id="importTexte" rows="6" placeholder="Exemple :&#10;exemple@gmail.com | Nom Prénom | 76720728 | Ecole de ... | 1234 | EDU-ABC123"></textarea>
+<button class="b-orange" onclick="importer()">📥 IMPORTER MES 18 PERSONNES</button>
+<button class="b-grey" onclick="exporter()">💾 SAUVEGARDER - Télécharger ma liste</button>
+<p class="petit" id="msgImport"></p></div>
+
+<div class="box"><h2>✨ 2) NOUVELLE LICENCE - COMME L'ANCIEN - 6 CASES + CODE</h2>
+<p class="petit">Remplis les 6 cases comme avant. Après, la 7ème case montre le code à donner.</p>
+<label><span class="numero">1</span> Gmail</label><input id="f1" placeholder="1 - Gmail - ex : ...@gmail.com">
+<label><span class="numero">2</span> Nom et Prénom</label><input id="f2" placeholder="2 - Nom et Prénom">
+<label><span class="numero">3</span> WhatsApp / Téléphone</label><input id="f3" placeholder="3 - WhatsApp">
+<label><span class="numero">4</span> École / CEB</label><input id="f4" placeholder="4 - École / CEB">
+<label><span class="numero">5</span> Code TEL</label><input id="f5" placeholder="5 - Code TEL - laisse vide pour générer">
+<label><span class="numero">6</span> Code EDU</label><input id="f6" placeholder="6 - Code EDU - laisse vide pour générer">
+<button class="b-green" onclick="creerLicence()">✅ CRÉER LA LICENCE - 12 MOIS AUTOMATIQUE</button>
+<div id="resultatCode" class="hidden" style="background:#e8f5e9;border:2px solid #1a5c2a;border-radius:10px;padding:12px;margin-top:10px">
+<label><span class="numero">7</span> CODE À DONNER AU CLIENT</label>
+<div id="codeAffiche" style="font-size:20px;font-weight:800;color:#c00;background:#fff;padding:12px;border-radius:8px;text-align:center"></div>
+<p class="petit" id="codeDetail"></p>
+</div>
+<p class="petit" id="msgNouvelle"></p></div>
+
+<div class="box" style="background:#fff3cd;border:2px solid #ff9800"><h2>📱 3) 1 LICENCE = 1 TÉLÉPHONE</h2>
+<input id="fTransfert" placeholder="Gmail de la cliente à transférer">
+<button class="b-orange" onclick="bloquerParGmail()">⛔ BLOQUER ANCIEN TÉLÉPHONE</button>
+<button class="b-green" onclick="transfererParGmail()">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div>
+
+<div class="box"><h2>📋 4) REGISTRE - TOUTES LES PERSONNES</h2>
+<input id="recherche" placeholder="🔍 Rechercher : Gmail, Nom, École..." oninput="afficher()">
+<div id="liste"></div></div>
+</div>
+
+<script>
+var CODE_GEST='2014';
+function deverrouiller(){ var c=document.getElementById('codeGestionnaire').value.trim(); if(c===CODE_GEST){ document.getElementById('verrou').style.display='none'; document.getElementById('app').classList.remove('hidden'); afficher(); } else { alert('❌ Code incorrect. Accès refusé.'); } }
+function lire(){ try{ return JSON.parse(localStorage.getItem('edubf_gestionnaire_v62')||'[]'); }catch(e){ return []; } }
+function ecrire(l){ localStorage.setItem('edubf_gestionnaire_v62', JSON.stringify(l)); try{ localStorage.setItem('edubf_registre_licences', JSON.stringify(l)); }catch(e){} }
+function verifierGmail(g){ if(!g) return false; if(g.indexOf('@gmail.com')===-1) return false; if(g.indexOf(' ')!==-1) return false; if(g.length<12) return false; return true; }
+function genCodeEDU(){ var c=''; var ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for(var i=0;i<6;i++) c+=ch.charAt(Math.floor(Math.random()*ch.length)); return 'EDU-'+c; }
+function genCodeTEL(){ return String(Math.floor(1000+Math.random()*9000)); }
+function creerLicence(){
+  var g=document.getElementById('f1').value.trim().toLowerCase();
+  var nom=document.getElementById('f2').value.trim();
+  var tel=document.getElementById('f3').value.trim();
+  var ecole=document.getElementById('f4').value.trim();
+  var codeTEL=document.getElementById('f5').value.trim()||genCodeTEL();
+  var codeEDU=document.getElementById('f6').value.trim()||genCodeEDU();
+  if(!verifierGmail(g)){ alert('⚠️ Faux Gmail. Vérifie : ...@gmail.com, sans espace.'); return; }
+  if(!nom){ alert('Écris le Nom et Prénom - case 2'); return; }
+  var reg=lire(); for(var i=0;i<reg.length;i++){ if(reg[i].gmail===g){ alert('Cette Gmail a déjà une licence. Utilise BLOQUER / TRANSFÉRER.'); return; } }
+  var debut=new Date(); var fin=new Date(); fin.setMonth(fin.getMonth()+12);
+  reg.push({gmail:g,nom:nom,tel:tel,ecole:ecole,codeTEL:codeTEL,codeEDU:codeEDU,code:codeEDU,device:'',bloque:false,statut:'actif',debut:debut.toLocaleDateString('fr-FR'),fin:fin.toLocaleDateString('fr-FR')});
+  ecrire(reg); afficher();
+  var box=document.getElementById('resultatCode'); box.classList.remove('hidden');
+  document.getElementById('codeAffiche').innerHTML='Code TEL : '+codeTEL+'<br>Code EDU : '+codeEDU;
+  document.getElementById('codeDetail').innerHTML='Pour '+nom+' ('+g+')<br>Durée : 12 mois, du '+debut.toLocaleDateString('fr-FR')+' au '+fin.toLocaleDateString('fr-FR')+'<br>Copie ces 2 codes et envoie-les au client sur WhatsApp. Sans ces codes, il ne peut pas activer.';
+  document.getElementById('f1').value=''; document.getElementById('f2').value=''; document.getElementById('f3').value=''; document.getElementById('f4').value=''; document.getElementById('f5').value=''; document.getElementById('f6').value='';
+}
+function importer(){
+  var txt=document.getElementById('importTexte').value.trim(); if(!txt){ alert('Colle d’abord tes licences'); return; }
+  var lignes=txt.split('\n'); var reg=lire(); var ajout=0, deja=0;
+  for(var i=0;i<lignes.length;i++){
+    var p=lignes[i].split('|'); if(p.length<1) continue;
+    var gmail=(p[0]||'').trim().toLowerCase(); if(!verifierGmail(gmail)) continue;
+    var nom=(p[1]||'').trim(); var tel=(p[2]||'').trim(); var ecole=(p[3]||'').trim();
+    var codeTEL=(p[4]||'').trim()||genCodeTEL(); var codeEDU=(p[5]||'').trim()||genCodeEDU();
+    var ex=false; for(var k=0;k<reg.length;k++){ if(reg[k].gmail===gmail) ex=true; }
+    if(ex){ deja++; continue; }
+    var debut=new Date(); var fin=new Date(); fin.setMonth(fin.getMonth()+12);
+    reg.push({gmail:gmail,nom:nom,tel:tel,ecole:ecole,codeTEL:codeTEL,codeEDU:codeEDU,code:codeEDU,device:'',bloque:false,statut:'actif',debut:debut.toLocaleDateString('fr-FR'),fin:fin.toLocaleDateString('fr-FR'),importe:true});
+    ajout++;
+  }
+  ecrire(reg); afficher();
+  document.getElementById('msgImport').textContent='✅ '+ajout+' personnes importées. '+deja+' déjà là. Vérifie en bas : tu dois voir '+reg.length+' personnes.';
+  document.getElementById('importTexte').value='';
+}
+function exporter(){
+  var reg=lire(); var txt='GESTIONNAIRE EDUBF V62 - SAUVEGARDE - '+new Date().toLocaleString('fr-FR')+'\n\n';
+  for(var i=0;i<reg.length;i++){ txt+=(reg[i].gmail+' | '+(reg[i].nom||'')+' | '+(reg[i].tel||'')+' | '+(reg[i].ecole||'')+' | '+(reg[i].codeTEL||'')+' | '+(reg[i].codeEDU||'')+' | '+(reg[i].bloque?'BLOQUE':'ACTIF')+' | Fin : '+(reg[i].fin||'')+'\n'); }
+  var blob=new Blob([txt],{type:'text/plain'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-Sauvegarde-18-Licences.txt'; a.click();
+}
+function bloquerParGmail(){ var g=document.getElementById('fTransfert').value.trim().toLowerCase(); if(!g){ alert('Écris le Gmail'); return; } bloquer(g); }
+function transfererParGmail(){ var g=document.getElementById('fTransfert').value.trim().toLowerCase(); if(!g){ alert('Écris le Gmail'); return; } transferer(g); }
+function bloquer(gmail){ var reg=lire(); var t=false; for(var i=0;i<reg.length;i++){ if(reg[i].gmail===gmail){ reg[i].bloque=true; reg[i].statut='bloque'; reg[i].device=''; t=true; } } if(!t){ alert('Gmail non trouvé'); return; } ecrire(reg); afficher(); alert('✅ Ancien téléphone BLOQUÉ pour '+gmail); }
+function transferer(gmail){ var reg=lire(); var t=false; for(var i=0;i<reg.length;i++){ if(reg[i].gmail===gmail){ reg[i].bloque=false; reg[i].statut='actif'; reg[i].device=''; t=true; } } if(!t){ alert('Gmail non trouvé'); return; } ecrire(reg); afficher(); alert('✅ Transfert autorisé pour '+gmail+'. Le NOUVEAU téléphone peut s’activer. L’ancien ne marchera plus.'); }
+function supprimer(gmail){ if(!confirm('Supprimer définitivement '+gmail+' ?')) return; var reg=lire().filter(function(r){ return r.gmail!==gmail; }); ecrire(reg); afficher(); }
+function voirCode(gmail){ var reg=lire(); for(var i=0;i<reg.length;i++){ if(reg[i].gmail===gmail){ alert('Codes de '+gmail+' :\n\nCode TEL : '+reg[i].codeTEL+'\nCode EDU : '+reg[i].codeEDU+'\n\nCopie et envoie au client.'); return; } } }
+function afficher(){
+  var reg=lire(); var q=(document.getElementById('recherche')?document.getElementById('recherche').value.toLowerCase():'');
+  var actif=0, bloque=0; for(var i=0;i<reg.length;i++){ if(reg[i].bloque) bloque++; else actif++; }
+  document.getElementById('nTotal').textContent=reg.length; document.getElementById('nActif').textContent=actif; document.getElementById('nBloque').textContent=bloque; document.getElementById('nExpire').textContent=0;
+  var div=document.getElementById('liste'); if(!reg.length){ div.innerHTML='<p class="petit">Aucune personne pour le moment. Importe tes 18 personnes en haut.</p>'; return; }
+  var h='';
+  for(var i=reg.length-1;i>=0;i--){ var r=reg[i]; if(q && (r.gmail+r.nom+r.ecole).toLowerCase().indexOf(q)===-1) continue; var isB=r.bloque;
+    h+='<div class="ligne"><b>'+r.gmail+'</b> <span class="badge '+(isB?'bloque':'actif')+'">'+(isB?'⛔ BLOQUÉ':'✅ ACTIF')+'</span><br><span class="petit">1 Gmail : '+r.gmail+'<br>2 Nom : '+(r.nom||'')+'<br>3 WhatsApp : '+(r.tel||'')+'<br>4 École / CEB : '+(r.ecole||'')+'<br>5 Code TEL : '+(r.codeTEL||'')+'<br>6 Code EDU : '+(r.codeEDU||'')+'<br>Téléphone lié : '+(r.device||'Pas encore lié')+' | Fin : '+(r.fin||'')+'</span><br><button class="b-orange" onclick="bloquer(\''+r.gmail+'\')">⛔ BLOQUER ANCIEN TÉLÉPHONE</button><button class="b-green" onclick="transferer(\''+r.gmail+'\')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button><button class="b-blue" onclick="voirCode(\''+r.gmail+'\')">🔑 VOIR LES 2 CODES</button><button class="b-red" onclick="supprimer(\''+r.gmail+'\')">Supprimer</button></div>'; }
+  div.innerHTML=h||'<p class="petit">Aucun résultat.</p>';
+}
+</script></body></html>
