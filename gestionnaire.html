@@ -1,10 +1,11 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V75 - SÉPARÉ - Magique</title>
+<title>Gestionnaire EDUBF V76 - SÉPARÉ - Magique</title>
 <style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}.box2{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}pre{background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:15px}</style></head>
 <body>
-<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V75 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
+<div id="lock" class="lock"><h2>🔒 Gestionnaire EDUBF</h2><p>Mets ton code pour ouvrir.<br>Seul toi connais ce code.</p><input id="code" inputmode="numeric" placeholder="Code : 2014"><button class="orange" onclick="unlock()">🔓 OUVRIR LE GESTIONNAIRE</button><p id="lock-msg" class="small"></p><button class="grey" id="reset-btn" style="display:none" onclick="resetLock()">J’ai oublié - Débloquer</button></div>
+<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V76 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
 <div class="wrap">
-<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V75 - Si tu ne vois pas V73, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
+<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V76 - Si tu ne vois pas V73, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
 <div style="background:#e0f2fe;border:2px solid #0284c7;border-radius:12px;padding:12px;margin-top:10px;text-align:center"><b>🧪 TEST : Appuie ici pour voir si le fichier est nouveau</b><br><button style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;font-size:16px" onclick="testerV74()">🧪 TESTER AVEC EXEMPLE AWA</button><p id="test-msg" style="font-weight:800"></p></div><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
 
 <div class="box"><h3>✨ 1) COLLER LE MESSAGE WHATSAPP DU CLIENT</h3><p>Le client t'a envoyé ses 7 cases par WhatsApp. Tu copies son message, tu colles ici. Le client envoie 7 cases : Gmail, Nom, WhatsApp, École, Code TEL, Code EDU, Mot de passe.</p>
@@ -25,8 +26,9 @@
 <p id="msg2" class="small"></p></div>
 
 <div class="box2" id="retour" style="display:none"><h3>📲 3) MESSAGE À RENVOYER PAR WHATSAPP</h3><pre id="msgWA"></pre>
-<button class="green" onclick="copierWA()">📋 COPIER CE MESSAGE</button>
-<p class="small">Après Copier, ouvre WhatsApp, ouvre sa conversation, Colle, Envoyer.</p></div>
+<button class="green" onclick="envoyerWhatsAppDirect()">💬 ENVOYER DIRECT SUR LE WHATSAPP DU CLIENT</button>
+<p class="small">Ce bouton ouvre directement la conversation WhatsApp du client, avec le message déjà écrit. Tu n’as qu’à appuyer sur Envoyer. Tu ne cherches plus son numéro.</p>
+<button class="grey" onclick="copierWA()">📋 COPIER CE MESSAGE (si tu préfères)</button></div>
 
 <div class="box"><h3>📥 4) IMPORTER TOUT LE REGISTRE (ancien)</h3><textarea id="imp" placeholder="Colle ici tout le registre pour importer beaucoup de personnes"></textarea>
 <button class="orange" onclick="doImport()">📥 IMPORTER MES PERSONNES</button>
@@ -118,7 +120,17 @@ function ajouterEtPreparer(){
   document.getElementById('msgWA').textContent=txt;
   document.getElementById('retour').style.display='block';
   document.getElementById('retour').scrollIntoView({behavior:'smooth'});
-  alert('Ajouté. Message préparé en bas. Appuie sur COPIER CE MESSAGE.');
+  alert('Ajouté. Message préparé en bas. Appuie sur ENVOYER DIRECT SUR LE WHATSAPP DU CLIENT.');
+}
+function envoyerWhatsAppDirect(){
+  var txt=document.getElementById('msgWA').textContent||'';
+  var num=(document.getElementById('w').value||'').replace(/[^0-9]/g,'');
+  if(!txt){ alert('D’abord, appuie sur AJOUTER + PRÉPARER.'); return; }
+  if(!num){ alert('Mets le numéro WhatsApp du client dans la case 3.'); return; }
+  if(num.length===8){ num='226'+num; }
+  if(num.length===11 && num.indexOf('226')!==0 && num[0]==='0'){ num='226'+num.slice(1); }
+  if(num.indexOf('226')!==0 && num.length>8){ /* numéro déjà international sans 226, on garde */ }
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(txt),'_blank');
 }
 function copierWA(){ let t=document.getElementById('msgWA').textContent; navigator.clipboard.writeText(t).then(()=>alert('Message copié. Ouvre WhatsApp, Colle, Envoyer.')).catch(()=>{ let ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); alert('Message copié.'); }); }
 function doImport(){
