@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V73 - SÉPARÉ - Magique</title>
+<title>Gestionnaire EDUBF V74 - SÉPARÉ - Magique</title>
 <style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}.box2{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}pre{background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:15px}</style></head>
 <body>
-<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V73 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
+<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V74 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
 <div class="wrap">
-<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V73 - Si tu ne vois pas V73, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
-<div style="background:#e0f2fe;border:2px solid #0284c7;border-radius:12px;padding:12px;margin-top:10px;text-align:center"><b>🧪 TEST : Appuie ici pour voir si le fichier est nouveau</b><br><button style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;font-size:16px" onclick="testerV73()">🧪 TESTER AVEC EXEMPLE AWA</button><p id="test-msg" style="font-weight:800"></p></div><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
+<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V74 - Si tu ne vois pas V73, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
+<div style="background:#e0f2fe;border:2px solid #0284c7;border-radius:12px;padding:12px;margin-top:10px;text-align:center"><b>🧪 TEST : Appuie ici pour voir si le fichier est nouveau</b><br><button style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;font-size:16px" onclick="testerV74()">🧪 TESTER AVEC EXEMPLE AWA</button><p id="test-msg" style="font-weight:800"></p></div><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
 
 <div class="box"><h3>✨ 1) COLLER LE MESSAGE WHATSAPP DU CLIENT</h3><p>Le client t'a envoyé ses 7 cases par WhatsApp. Tu copies son message, tu colles ici. Le client envoie 7 cases : Gmail, Nom, WhatsApp, École, Code TEL, Code EDU, Mot de passe.</p>
 <textarea id="wa" oninput="repartirAuto()" onpaste="setTimeout(repartir, 400)" placeholder="Colle ici le message WhatsApp du client. Exemple : son Gmail | Son Nom | Son WhatsApp | Son Ecole ..."></textarea>
@@ -41,7 +41,7 @@ var lockTries=0;
 function unlock(){var v=document.getElementById('code').value.trim(); if(v==='2014'){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render();}else{lockTries++; var m=document.getElementById('lock-msg'); if(m) m.textContent='Code faux. Essaie encore. Le code est 2014. Essai '+lockTries+'/2'; if(lockTries>=2){var b=document.getElementById('reset-btn'); if(b) b.style.display='block';} }}
 function resetLock(){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render(); alert('Débloqué. Le code est 2014. Retiens-le.');}
 function clean(s){return (s||'').replace(/^\d+\.\s*/,'').trim();}
-function testerV73(){
+function testerV74(){
   document.getElementById('g').value='awa25402@gmail.com';
   document.getElementById('n').value='Ouattara Awa';
   document.getElementById('w').value='70171879';
@@ -74,11 +74,12 @@ function repartir(){
       val=val.replace(/^\d+\.\s*/,'').trim();
       if(line.indexOf('@')>=0){ var em=line.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i); if(em) gmail=em[0]; }
       else if(low.indexOf('mot de passe')>=0 || low.indexOf('password')>=0){ pw=val; }
-      else if(low.indexOf('code tel')>=0){ tel=val; }
-      else if(low.indexOf('code edu')>=0){ edu=val; }
+      else if(low.indexOf('code tel')>=0){ tel=val.split(/\s+/)[0]; }
+      else if(low.indexOf('code edu')>=0){ edu=val.split(/\s+/)[0]; }
       else if(low.indexOf('nom')>=0 || low.indexOf('prénom')>=0 || low.indexOf('prenom')>=0){ nom=val; }
       else if(low.indexOf('whatsapp')>=0 || low.indexOf('numéro')>=0 || low.indexOf('numero')>=0 || low.indexOf('téléphone')>=0 || low.indexOf('telephone')>=0 || low.indexOf('tél')>=0){ wa=val.replace(/[^0-9+]/g,''); }
-      else if(low.indexOf('école')>=0 || low.indexOf('ecole')>=0 || low.indexOf('ceb')>=0){ eco=val; }
+      else if(low.indexOf('ceb')>=0){ eco = eco ? (eco+' - CEB '+val) : ('CEB '+val); }
+      else if(low.indexOf('école')>=0 || low.indexOf('ecole')>=0){ eco=val; }
       else if(low.indexOf('gmail')>=0 || low.indexOf('mail')>=0){ gmail=val; }
     }
   }
@@ -139,7 +140,7 @@ function joursRestants(x){
 
 function changerDate(i,v){ if(!v) return; L[i].created=new Date(v+'T00:00:00').getTime(); saveLS(); alert('Date de début changée pour '+L[i].nom+'. Nouveaux jours recalculés. Dis au client de mettre la même date dans son APK.'); }
 function render(){document.getElementById('t').textContent=L.length; document.getElementById('a').textContent=L.filter(x=>!x.blocked).length; document.getElementById('b').textContent=L.filter(x=>x.blocked).length;
-  let exp=document.getElementById('e'); if(exp) exp.textContent=L.filter(x=>{let fin=(x.created||Date.now())+365*24*60*60*1000; return Date.now()>fin;}).length; document.getElementById('list').innerHTML=L.map((x,i)=>'<div class="card"><b>'+(i+1)+'. '+x.nom+'</b> '+(x.blocked?'⛔ BLOQUÉ':'✅ ACTIF')+'<br><span class="small">'+x.gmail+' | WhatsApp '+x.wa+' | '+x.eco+'<br>Mot de passe : '+(x.pw||'-')+'<br>Code TEL : '+(x.tel||'-')+' | Code EDU : '+(x.edu||'-')+'<br>'+joursRestants(x)+'<br><label style="font-size:12px">Changer la date de début (ex : 29/11/2026) :</label><input type="date" value="'+new Date(x.created||Date.now()).toISOString().slice(0,10)+'" onchange="changerDate('+i+',this.value)" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;margin-top:4px">'</span><div class="row"><button class="red" onclick="toggle('+i+')">'+(x.blocked?'✅ DÉBLOQUER':'⛔ BLOQUER ANCIEN TÉLÉPHONE')+'</button><button class="green" onclick="newPhone('+i+')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div><button class="grey" onclick="del('+i+')">🗑 Supprimer</button></div>').join('')||'<p class="small">Aucune personne.</p>';}
+  let exp=document.getElementById('e'); if(exp) exp.textContent=L.filter(x=>{let fin=(x.created||Date.now())+365*24*60*60*1000; return Date.now()>fin;}).length; document.getElementById('list').innerHTML=L.map((x,i)=>'<div class="card"><b>'+(i+1)+'. '+x.nom+'</b> '+(x.blocked?'⛔ BLOQUÉ':'✅ ACTIF')+'<br><span class="small">'+x.gmail+' | WhatsApp '+x.wa+' | '+x.eco+'<br>Mot de passe : '+(x.pw||'-')+'<br>Code TEL : '+(x.tel||'-')+' | Code EDU : '+(x.edu||'-')+'<br>'+joursRestants(x)+'<br><label style="font-size:12px">Changer la date de début (ex : 29/11/2026) :</label><input type="date" value="'+new Date(x.created||Date.now()).toISOString().slice(0,10)+'" onchange="changerDate('+i+',this.value)" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;margin-top:4px">'+'</span><div class="row"><button class="red" onclick="toggle('+i+')">'+(x.blocked?'✅ DÉBLOQUER':'⛔ BLOQUER ANCIEN TÉLÉPHONE')+'</button><button class="green" onclick="newPhone('+i+')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div><button class="grey" onclick="del('+i+')">🗑 Supprimer</button></div>').join('')||'<p class="small">Aucune personne.</p>';}
 render();
 </script><script>document.addEventListener("DOMContentLoaded", function(){ try{ render(); }catch(e){} });</script>
 </body></html>
