@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V71 - SÉPARÉ - Magique</title>
+<title>Gestionnaire EDUBF V72 - SÉPARÉ - Magique</title>
 <style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}.box2{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}pre{background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:15px}</style></head>
 <body>
-<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V71 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
+<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V72 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
 <div class="wrap"><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
 
 <div class="box"><h3>✨ 1) COLLER LE MESSAGE WHATSAPP DU CLIENT</h3><p>Le client t'a envoyé ses 7 cases par WhatsApp. Tu copies son message, tu colles ici. Le client envoie 7 cases : Gmail, Nom, WhatsApp, École, Code TEL, Code EDU, Mot de passe.</p>
-<textarea id="wa" onpaste="setTimeout(repartir, 300)" placeholder="Colle ici le message WhatsApp du client. Exemple : son Gmail | Son Nom | Son WhatsApp | Son Ecole ..."></textarea>
+<textarea id="wa" oninput="repartirAuto()" onpaste="setTimeout(repartir, 400)" placeholder="Colle ici le message WhatsApp du client. Exemple : son Gmail | Son Nom | Son WhatsApp | Son Ecole ..."></textarea>
 <button class="orange" onclick="repartir()">✨ RÉPARTIR DANS LES CASES</button>
 <p id="msg1" class="small">En attente.</p></div>
 
@@ -43,34 +43,32 @@ function repartir(){
   var txt=document.getElementById('wa').value.trim();
   if(!txt){alert('Colle d’abord le message WhatsApp du client.');return;}
   var gmail='', nom='', wa='', eco='', tel='', edu='', pw='';
-  var em = txt.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
-  if(em) gmail=em[0];
-  // Format 1 : séparé par |  -> Gmail | Nom | WhatsApp | Ecole | TEL | EDU | Mot de passe
-  var p = txt.split('|').map(function(s){return s.trim();}).filter(function(s){return s!=='';});
-  if(p.length>=3){
-    // si p[0] contient @ c'est Gmail, sinon c'est peut-être le nom
-    if(p[0] && p[0].indexOf('@')>=0){ gmail=gmail||p[0]; nom=clean(p[1]||''); wa=clean(p[2]||''); eco=clean(p[3]||''); tel=clean(p[4]||''); edu=clean(p[5]||''); pw=clean(p[6]||''); }
-    else { nom=clean(p[0]||''); wa=clean(p[1]||''); eco=clean(p[2]||''); tel=clean(p[3]||''); edu=clean(p[4]||''); pw=clean(p[5]||''); }
-  }
-  // Format 2 : une info par ligne, avec :  -> Gmail : ... / Nom : ...
-  var lines = txt.split(/\n/).map(function(s){return s.trim();}).filter(function(s){return s!=='';});
-  function getLine(label){
-    for(var i=0;i<lines.length;i++){
-      var m = lines[i].match(new RegExp('^[^:]*'+label+'[^:]*:\\s*(.+)$','i'));
-      if(m) return m[1].trim();
+  // 1) Si séparé par | : Gmail | Nom | WhatsApp | Ecole | TEL | EDU | Mot de passe
+  if(txt.indexOf('|')>=0){
+    var p=txt.split('|').map(function(s){return s.trim();}).filter(function(s){return s!=='';});
+    if(p.length>=3){
+      for(var i=0;i<p.length;i++){ if(p[i].indexOf('@')>=0){ gmail=p[i]; } }
+      if(gmail){ var idx=p.indexOf(gmail); nom=clean(p[idx+1]||''); wa=clean(p[idx+2]||''); eco=clean(p[idx+3]||''); tel=clean(p[idx+4]||''); edu=clean(p[idx+5]||''); pw=clean(p[idx+6]||''); }
     }
-    return '';
-  }
-  if(getLine('Gmail|Mail')) gmail=getLine('Gmail|Mail')||gmail;
-  if(getLine('Nom')) nom=getLine('Nom')||nom;
-  if(getLine('WhatsApp|T.l.phone|Tel')) wa=getLine('WhatsApp|T.l.phone|Tel')||wa;
-  if(getLine('cole|CEB')) eco=getLine('cole|CEB')||eco;
-  if(getLine('Code TEL|TEL')) tel=getLine('Code TEL|TEL')||tel;
-  if(getLine('Code EDU|EDU')) edu=getLine('Code EDU|EDU')||edu;
-  if(getLine('Mot de passe|Password')) pw=getLine('Mot de passe|Password')||pw;
-  // Format 3 : une info par ligne, sans : ni |  -> ligne1 Gmail, ligne2 Nom, ligne3 WhatsApp...
-  if(p.length<3 && lines.length>=3 && !getLine('Nom')){
-    if(lines[0] && lines[0].indexOf('@')>=0){ gmail=gmail||lines[0]; nom=nom||clean(lines[1]||''); wa=wa||clean(lines[2]||''); eco=eco||clean(lines[3]||''); tel=tel||clean(lines[4]||''); edu=edu||clean(lines[5]||''); pw=pw||clean(lines[6]||''); }
+  } else {
+    // 2) Une info par ligne : on lit chaque ligne, on regarde le mot devant :
+    var lines=txt.split(/\n/);
+    for(var j=0;j<lines.length;j++){
+      var line=lines[j].trim(); if(!line) continue;
+      var low=line.toLowerCase();
+      var val=line;
+      var ci=line.indexOf(':'); if(ci>=0) val=line.slice(ci+1).trim();
+      // enlève "1. " devant
+      val=val.replace(/^\d+\.\s*/,'').trim();
+      if(line.indexOf('@')>=0){ var em=line.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i); if(em) gmail=em[0]; }
+      else if(low.indexOf('mot de passe')>=0 || low.indexOf('password')>=0){ pw=val; }
+      else if(low.indexOf('code tel')>=0){ tel=val; }
+      else if(low.indexOf('code edu')>=0){ edu=val; }
+      else if(low.indexOf('nom')>=0 || low.indexOf('prénom')>=0 || low.indexOf('prenom')>=0){ nom=val; }
+      else if(low.indexOf('whatsapp')>=0 || low.indexOf('numéro')>=0 || low.indexOf('numero')>=0 || low.indexOf('téléphone')>=0 || low.indexOf('telephone')>=0 || low.indexOf('tél')>=0){ wa=val.replace(/[^0-9+]/g,''); }
+      else if(low.indexOf('école')>=0 || low.indexOf('ecole')>=0 || low.indexOf('ceb')>=0){ eco=val; }
+      else if(low.indexOf('gmail')>=0 || low.indexOf('mail')>=0){ gmail=val; }
+    }
   }
   document.getElementById('g').value=gmail||'';
   document.getElementById('n').value=nom||'';
@@ -80,9 +78,11 @@ function repartir(){
   document.getElementById('ce').value=edu||'';
   document.getElementById('pw').value=pw||'';
   var dm=txt.match(/(\d{2})\/(\d{2})\/(\d{4})/); if(dm){ document.getElementById('dt').value=dm[3]+'-'+dm[2]+'-'+dm[1]; } else { document.getElementById('dt').value=new Date().toISOString().slice(0,10); }
-  document.getElementById('msg1').textContent='✅ Réparti dans les cases. Vérifie les cases en bas. Si une case est fausse, corrige à la main.';
-  alert('Réparti dans les cases. Vérifie les cases.');
+  document.getElementById('msg1').textContent='✅ Réparti : Gmail='+gmail+' | Nom='+nom+' | WhatsApp='+wa+' | École='+eco+' | Mot de passe='+(pw?'OK':'vide');
+  alert('Réparti dans les cases. Vérifie les cases en bas.');
 }
+var repartTimer=null;
+function repartirAuto(){ clearTimeout(repartTimer); repartTimer=setTimeout(function(){ var v=document.getElementById('wa').value||''; if(v.indexOf('@')>=0 && v.length>20) repartir(); }, 600); }
 function generer(){
   let edu='EDU-'+Math.random().toString(36).slice(2,7).toUpperCase();
   let tel='TEL-'+Math.random().toString(36).slice(2,7).toUpperCase();
@@ -110,7 +110,7 @@ function doImport(){
   parts.forEach(raw=>{ if(!raw.includes('@')) return; found++; let line=raw.replace(/^\s*\d+\.\s*/,'').replace(/\s+/g,' ').trim(); let p=line.split('|').map(s=>s.trim()).filter(s=>s!==''); if(p.length<3) return; let gmail=(p.find(x=>x.includes('@'))||'').replace(/^\d+\.\s*/,'').trim(); if(!gmail.includes('@')) return; let eduM=line.match(/EDU-[A-Z0-9-]+/i); let telM=line.match(/TEL-[A-Z0-9-]+/i); let pwM=line.match(/Mot de passe\s*[:=]\s*([^|]+)/i); let o={gmail,nom:clean(p[1]||''),wa:clean(p[2]||''),eco:clean(p[3]||''),tel:telM?telM[0].toUpperCase():'',edu:eduM?eduM[0].toUpperCase():'',pw:pwM?pwM[1].trim():clean(p[6]||''),blocked:false,created:Date.now()}; if(L.some(x=>x.gmail.toLowerCase()===gmail.toLowerCase())) return; L.push(o); added++; });
   saveLS(); document.getElementById('msg').textContent='✅ '+found+' lignes trouvées. '+added+' importées. Total : '+L.length; alert('Importées : '+added+' / Total : '+L.length);
 }
-function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.pw||'',x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V71.txt'; a.click(); alert('Liste téléchargée.');}
+function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.pw||'',x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V72.txt'; a.click(); alert('Liste téléchargée.');}
 function toggle(i){L[i].blocked=!L[i].blocked; saveLS();}
 function newPhone(i){let code='EDU-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].edu=code; L[i].tel='TEL-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].blocked=false; saveLS(); alert('NOUVEAU CODE pour '+L[i].nom+'\nCode EDU : '+code+'\nCode TEL : '+L[i].tel);}
 function del(i){if(confirm('Supprimer '+L[i].nom+' ?')){L.splice(i,1);saveLS();}}
