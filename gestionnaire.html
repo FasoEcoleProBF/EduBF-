@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V67 - SÉPARÉ - Magique</title>
+<title>Gestionnaire EDUBF V68 - SÉPARÉ - Magique</title>
 <style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}.box2{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}pre{background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:15px}</style></head>
 <body>
-<div id="lock" class="lock"><h2>🔒 Gestionnaire EDUBF V67</h2><p>Code gestionnaire</p><input id="code" type="password" placeholder="Code"><button class="orange" onclick="unlock()">DÉVERROUILLER</button></div>
-<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V67 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
+<div id="lock" class="lock"><h2>🔒 Gestionnaire EDUBF V68</h2><p>Code gestionnaire</p><input id="code" type="password" placeholder="Code"><button class="orange" onclick="unlock()">DÉVERROUILLER</button></div>
+<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V68 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
 <div class="wrap"><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
 
 <div class="box"><h3>✨ 1) COLLER LE MESSAGE WHATSAPP DU CLIENT</h3><p>Le client t'a envoyé ses 7 cases par WhatsApp. Tu copies son message, tu colles ici. Le client envoie 7 cases : Gmail, Nom, WhatsApp, École, Code TEL, Code EDU, Mot de passe.</p>
@@ -18,7 +18,7 @@
 <label>4. École / CEB</label><input id="ec">
 <label>5. Code TEL</label><input id="ct" placeholder="Vide = on génère">
 <label>6. Code EDU</label><input id="ce" placeholder="Vide = on génère">
-<label>7. Mot de passe du client</label><input id="pw" placeholder="Mot de passe choisi par le client - ne le montre à personne d’autre">
+<label>Date de début de licence (Gestionnaire)</label><input id="dt" type="date"><label>7. Mot de passe du client</label><input id="pw" placeholder="Mot de passe choisi par le client - ne le montre à personne d’autre">
 <button class="green" onclick="generer()">🎲 GÉNÉRER LE CODE EDU</button>
 <button class="blue" onclick="ajouterEtPreparer()">➕ AJOUTER + PRÉPARER LE MESSAGE WHATSAPP</button>
 <p id="msg2" class="small"></p></div>
@@ -33,9 +33,9 @@
 <p id="msg" class="small">En attente.</p></div>
 <div id="list"></div></div></div>
 <script>
-let L = JSON.parse(localStorage.getItem('edubf_gest_v67')||'null');
-if(!L){ L = JSON.parse(localStorage.getItem('edubf_gest_v66')||'[]'); localStorage.setItem('edubf_gest_v67', JSON.stringify(L)); }
-function saveLS(){localStorage.setItem('edubf_gest_v67',JSON.stringify(L));render();}
+let L = JSON.parse(localStorage.getItem('edubf_gest_v68')||'null');
+if(!L){ L = JSON.parse(localStorage.getItem('edubf_gest_v67')||'[]'); localStorage.setItem('edubf_gest_v68', JSON.stringify(L)); }
+function saveLS(){localStorage.setItem('edubf_gest_v68',JSON.stringify(L));render();}
 function unlock(){if(document.getElementById('code').value.trim()==='2014'){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render();}else alert('Code faux. Mets 2014');}
 function clean(s){return (s||'').replace(/^\d+\.\s*/,'').trim();}
 function repartir(){
@@ -67,6 +67,7 @@ function repartir(){
   document.getElementById('ct').value=tel||'';
   document.getElementById('ce').value=edu||'';
   document.getElementById('pw').value=pw||'';
+  let dm=txt.match(/(\d{2})\/(\d{2})\/(\d{4})/); if(dm){ document.getElementById('dt').value=dm[3]+'-'+dm[2]+'-'+dm[1]; } else { document.getElementById('dt').value=new Date().toISOString().slice(0,10); }
   document.getElementById('msg1').textContent='✅ Réparti dans les cases. Vérifie les cases en bas. Si une case est fausse, corrige à la main.';
   alert('Réparti dans les cases. Vérifie les cases.');
   document.getElementById('wa').value='';
@@ -79,7 +80,7 @@ function generer(){
   document.getElementById('msg2').textContent='✅ Code généré : '+edu+' / '+tel;
 }
 function ajouterEtPreparer(){
-  let o={gmail:document.getElementById('g').value.trim(),nom:document.getElementById('n').value.trim(),wa:document.getElementById('w').value.trim(),eco:document.getElementById('ec').value.trim(),tel:document.getElementById('ct').value.trim(),edu:document.getElementById('ce').value.trim(),pw:document.getElementById('pw').value.trim(),blocked:false,created:Date.now()};
+  let o={gmail:document.getElementById('g').value.trim(),nom:document.getElementById('n').value.trim(),wa:document.getElementById('w').value.trim(),eco:document.getElementById('ec').value.trim(),tel:document.getElementById('ct').value.trim(),edu:document.getElementById('ce').value.trim(),pw:document.getElementById('pw').value.trim(),blocked:false,created:(document.getElementById('dt')&&document.getElementById('dt').value)?new Date(document.getElementById('dt').value+'T00:00:00').getTime():Date.now()};
   if(!o.gmail.includes('@')){alert('Mets un Gmail avec @');return;}
   if(!o.edu) { generer(); o.edu=document.getElementById('ce').value; o.tel=document.getElementById('ct').value; }
   if(L.some(x=>x.gmail.toLowerCase()===o.gmail.toLowerCase())){alert('Cette personne est déjà dans la liste. Je prépare quand même son message.');}
@@ -98,7 +99,7 @@ function doImport(){
   parts.forEach(raw=>{ if(!raw.includes('@')) return; found++; let line=raw.replace(/^\s*\d+\.\s*/,'').replace(/\s+/g,' ').trim(); let p=line.split('|').map(s=>s.trim()).filter(s=>s!==''); if(p.length<3) return; let gmail=(p.find(x=>x.includes('@'))||'').replace(/^\d+\.\s*/,'').trim(); if(!gmail.includes('@')) return; let eduM=line.match(/EDU-[A-Z0-9-]+/i); let telM=line.match(/TEL-[A-Z0-9-]+/i); let pwM=line.match(/Mot de passe\s*[:=]\s*([^|]+)/i); let o={gmail,nom:clean(p[1]||''),wa:clean(p[2]||''),eco:clean(p[3]||''),tel:telM?telM[0].toUpperCase():'',edu:eduM?eduM[0].toUpperCase():'',pw:pwM?pwM[1].trim():clean(p[6]||''),blocked:false,created:Date.now()}; if(L.some(x=>x.gmail.toLowerCase()===gmail.toLowerCase())) return; L.push(o); added++; });
   saveLS(); document.getElementById('msg').textContent='✅ '+found+' lignes trouvées. '+added+' importées. Total : '+L.length; alert('Importées : '+added+' / Total : '+L.length);
 }
-function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.pw||'',x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V67.txt'; a.click(); alert('Liste téléchargée.');}
+function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.pw||'',x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V68.txt'; a.click(); alert('Liste téléchargée.');}
 function toggle(i){L[i].blocked=!L[i].blocked; saveLS();}
 function newPhone(i){let code='EDU-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].edu=code; L[i].tel='TEL-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].blocked=false; saveLS(); alert('NOUVEAU CODE pour '+L[i].nom+'\nCode EDU : '+code+'\nCode TEL : '+L[i].tel);}
 function del(i){if(confirm('Supprimer '+L[i].nom+' ?')){L.splice(i,1);saveLS();}}
@@ -113,7 +114,8 @@ function joursRestants(x){
   return 'Du '+d1+' au '+d2+' | '+jours+' jours restants';
 }
 
+function changerDate(i,v){ if(!v) return; L[i].created=new Date(v+'T00:00:00').getTime(); saveLS(); alert('Date de début changée pour '+L[i].nom+'. Nouveaux jours recalculés. Dis au client de mettre la même date dans son APK.'); }
 function render(){document.getElementById('t').textContent=L.length; document.getElementById('a').textContent=L.filter(x=>!x.blocked).length; document.getElementById('b').textContent=L.filter(x=>x.blocked).length;
-  let exp=document.getElementById('e'); if(exp) exp.textContent=L.filter(x=>{let fin=(x.created||Date.now())+365*24*60*60*1000; return Date.now()>fin;}).length; document.getElementById('list').innerHTML=L.map((x,i)=>'<div class="card"><b>'+(i+1)+'. '+x.nom+'</b> '+(x.blocked?'⛔ BLOQUÉ':'✅ ACTIF')+'<br><span class="small">'+x.gmail+' | WhatsApp '+x.wa+' | '+x.eco+'<br>Mot de passe : '+(x.pw||'-')+'<br>Code TEL : '+(x.tel||'-')+' | Code EDU : '+(x.edu||'-')+'<br>'+joursRestants(x)+'</span><div class="row"><button class="red" onclick="toggle('+i+')">'+(x.blocked?'✅ DÉBLOQUER':'⛔ BLOQUER ANCIEN TÉLÉPHONE')+'</button><button class="green" onclick="newPhone('+i+')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div><button class="grey" onclick="del('+i+')">🗑 Supprimer</button></div>').join('')||'<p class="small">Aucune personne.</p>';}
+  let exp=document.getElementById('e'); if(exp) exp.textContent=L.filter(x=>{let fin=(x.created||Date.now())+365*24*60*60*1000; return Date.now()>fin;}).length; document.getElementById('list').innerHTML=L.map((x,i)=>'<div class="card"><b>'+(i+1)+'. '+x.nom+'</b> '+(x.blocked?'⛔ BLOQUÉ':'✅ ACTIF')+'<br><span class="small">'+x.gmail+' | WhatsApp '+x.wa+' | '+x.eco+'<br>Mot de passe : '+(x.pw||'-')+'<br>Code TEL : '+(x.tel||'-')+' | Code EDU : '+(x.edu||'-')+'<br>'+joursRestants(x)+'<br><label style="font-size:12px">Changer la date de début (ex : 29/11/2026) :</label><input type="date" value="'+new Date(x.created||Date.now()).toISOString().slice(0,10)+'" onchange="changerDate('+i+',this.value)" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ccc;margin-top:4px">'</span><div class="row"><button class="red" onclick="toggle('+i+')">'+(x.blocked?'✅ DÉBLOQUER':'⛔ BLOQUER ANCIEN TÉLÉPHONE')+'</button><button class="green" onclick="newPhone('+i+')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div><button class="grey" onclick="del('+i+')">🗑 Supprimer</button></div>').join('')||'<p class="small">Aucune personne.</p>';}
 render();
 </script></body></html>
