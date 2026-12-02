@@ -4467,23 +4467,30 @@ setTimeout(function(){ try{ EDUBF_voirRegistre(); }catch(e){} }, 3000);
         afficherMsg('Mets un Gmail valide, exemple : exemple@gmail.com');
         return false;
       }
-      if(!/^EDU-[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(code)){
-        afficherMsg('Code incorrect. Mets un code comme : EDU-59J-8UR (EDU - 3 lettres/chiffres - 3 lettres/chiffres)');
+      var mDate=code.match(/^EDU-[A-Z0-9]{5}-(\d{4})(\d{2})(\d{2})$/);
+      var mOld=/^EDU-[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(code) || /^EDU-[A-Z0-9]{5}$/.test(code);
+      if(!mDate && !mOld){
+        afficherMsg('Code incorrect. Mets le code reçu du Gestionnaire, exemple : EDU-K7Q2M-20261129 (la date est dedans).');
         return false;
       }
+      // DATE LIÉE AU GESTIONNAIRE : elle est DANS le code EDU, le client ne tape aucune date.
+      var debutDate=new Date();
+      if(mDate){ debutDate=new Date(parseInt(mDate[1],10), parseInt(mDate[2],10)-1, parseInt(mDate[3],10)); }
+      var finDate=new Date(debutDate.getTime()+365*24*3600*1000);
       // Sauvegarde - plusieurs cles pour compatibilite
-      var lic={gmail:gmail, code:code, date:new Date().toISOString(), debut:new Date().toISOString(), fin:new Date(Date.now()+365*24*3600*1000).toISOString()};
+      var lic={gmail:gmail, code:code, date:debutDate.toISOString(), debut:debutDate.toISOString(), fin:finDate.toISOString()};
       try{
         localStorage.setItem('edubf_licence_v48', JSON.stringify(lic));
         localStorage.setItem('edubf_licence', JSON.stringify(lic));
         localStorage.setItem('EDUBF_LICENCE', JSON.stringify(lic));
         localStorage.setItem('edubf_licence_valide','1');
+        try{ var dISO=debutDate.getFullYear()+'-'+String(debutDate.getMonth()+1).padStart(2,'0')+'-'+String(debutDate.getDate()).padStart(2,'0'); localStorage.setItem('edubf_licence_debut',dISO); }catch(e2){}
       }catch(e){}
       if(ecran){ ecran.style.display='none'; ecran.style.pointerEvents='none'; }
       var lock=document.getElementById('lock-screen'); if(lock){ lock.style.display='none'; }
       // Affiche le contenu principal
       document.body.classList.add('licence-ok');
-      afficherMsg('Licence validee. Bienvenue dans EduBF !');
+      afficherMsg('Licence validée. Bienvenue dans EduBF ! Début : '+debutDate.toLocaleDateString('fr-FR')+' | Fin : '+finDate.toLocaleDateString('fr-FR')+' (date du Gestionnaire, rien à taper).');
       try{ window.scrollTo(0,0); }catch(e){}
       return true;
     }catch(err){
@@ -5468,7 +5475,7 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
   function fixLicence(){
     var card=document.getElementById('license-card'); if(!card || card.dataset.licfix) return; card.dataset.licfix='1';
     var div=document.createElement('div'); div.style.cssText='background:#e0f2fe;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:10px 0';
-    div.innerHTML='<b>📅 Dates de licence - comme dans le Gestionnaire</b><br><span style="font-size:13px">Mets la même date de début que dans ton Gestionnaire (ex : 29/11/2026). L’application va montrer les mêmes jours restants.</span><br><label style="font-size:13px;font-weight:700">Date de début (Gestionnaire)</label><input type="date" id="lic-debut" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ccc;margin-top:6px;box-sizing:border-box"><button id="lic-debut-btn" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:800">✅ ENREGISTRER CETTE DATE</button><p id="lic-debut-msg" style="font-size:13px;font-weight:700"></p>';
+    div.innerHTML='<b>📅 Dates de licence - comme dans le Gestionnaire</b><br><span style="font-size:13px">NOUVEAU : la date vient toute seule dans le code EDU du Gestionnaire. Tu n’as plus rien à taper ici. Cette case ne sert que pour les anciens codes sans date.</span><br><label style="font-size:13px;font-weight:700">Date de début (Gestionnaire)</label><input type="date" id="lic-debut" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ccc;margin-top:6px;box-sizing:border-box"><button id="lic-debut-btn" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:800">✅ ENREGISTRER CETTE DATE</button><p id="lic-debut-msg" style="font-size:13px;font-weight:700"></p>';
     card.insertBefore(div, card.querySelector('.fg')||card.firstChild);
     function refresh(){
       var d=localStorage.getItem('edubf_licence_debut')||'';
