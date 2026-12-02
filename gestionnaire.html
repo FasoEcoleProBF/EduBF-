@@ -1,60 +1,63 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V63 - SÉPARÉ</title>
-<style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed;color:#222}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:140px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}</style></head>
+<title>Gestionnaire EDUBF V64 - SÉPARÉ</title>
+<style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:160px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:14px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}</style></head>
 <body>
-<div id="lock" class="lock"><h2>🔒 Gestionnaire EDUBF V63</h2><p>Code gestionnaire</p><input id="code" type="password" placeholder="Code"><button class="orange" onclick="unlock()">DÉVERROUILLER</button><p class="small">Ne montre jamais ce code aux clients.</p></div>
-<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V63 - SÉPARÉ</h1><p>Ce Gestionnaire est séparé de l'application. Les clients ne le voient jamais.</p></header>
+<div id="lock" class="lock"><h2>🔒 Gestionnaire EDUBF V64</h2><p>Code gestionnaire</p><input id="code" type="password" placeholder="Code"><button class="orange" onclick="unlock()">DÉVERROUILLER</button></div>
+<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V64 - SÉPARÉ</h1><p>V64 comprend l'ancien Copier, même avec les numéros 1. 2. 3. et les dates.</p></header>
 <div class="wrap"><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
-<div class="box"><h3>📥 1) NE PAS PERDRE MES 18 PERSONNES - IMPORTER</h3><p>1. Dans l'ANCIEN Gestionnaire, appuie sur <b>Copier tout le registre</b>.<br>2. Ici, colle dans la case blanche.<br>3. Appuie sur <b>IMPORTER</b>. Ce V63 comprend l'ancien Copier, même avec les dates.</p>
-<textarea id="imp" placeholder="Colle ici ce que tu as copié dans l'ancien Gestionnaire"></textarea>
+<div class="box"><h3>📥 IMPORTER - Ne perds personne</h3><p>1. Ancien Gestionnaire → <b>Copier tout le registre</b><br>2. Ici → Coller dans la case<br>3. Appuie sur <b>IMPORTER</b></p>
+<textarea id="imp" placeholder="Colle ici"></textarea>
 <button class="orange" onclick="doImport()">📥 IMPORTER MES PERSONNES</button>
 <button class="grey" onclick="save()">💾 SAUVEGARDER - Télécharger ma liste</button>
-<p id="msg" class="small">✅ 0 personnes importées.</p></div>
-<div class="box"><h3>➕ 2) Ajouter 1 personne à la main</h3><label>Gmail</label><input id="g"><label>Nom</label><input id="n"><label>WhatsApp</label><input id="w"><label>École / CEB</label><input id="ec"><label>Code TEL (4 chiffres)</label><input id="ct"><label>Code EDU</label><input id="ce"><button class="green" onclick="addOne()">➕ AJOUTER CETTE PERSONNE</button></div>
+<p id="msg" class="small">En attente.</p></div>
 <div id="list"></div></div></div>
 <script>
-let L = JSON.parse(localStorage.getItem('edubf_gest_v63')||'[]');
-function saveLS(){localStorage.setItem('edubf_gest_v63',JSON.stringify(L));render();}
-function unlock(){if(document.getElementById('code').value.trim()==='2014'){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render();}else{alert('Code faux. Mets 2014');}}
-function clean(s){return (s||'').trim();}
-function parseLine(line){
-  let p=line.split('|').map(clean).filter(x=>x!=='');
-  if(p.length<3) return null;
-  // Ancien format : Gmail | Nom | WhatsApp | Ecole | Dates | Jours | ... | Code TEL | Code EDU
-  // Nouveau format : Gmail | Nom | WhatsApp | Ecole | Code TEL | Code EDU
-  let gmail=p.find(x=>x.includes('@'))||p[0];
-  let edu=(line.match(/EDU-[A-Z0-9]+/i)||[])[0]||'';
-  // Code TEL = un nombre de 4 chiffres qui n'est pas une année
-  let tel='';
-  for(let x of p){ if(/^\d{4}$/.test(x) && x!=='2026' && x!=='2027'){tel=x;break;} }
-  // Nom = 2e case, WhatsApp = 3e, Ecole = 4e
-  let nom=p[1]||'', wa=p[2]||'', eco=p[3]||'';
-  // Si le nom ressemble à une date, on décale : on cherche le premier champ non-gmail non-numérique
-  if(!gmail.includes('@')) return null;
-  return {gmail,nom,wa,eco,tel,edu,blocked:false,created:Date.now()};
-}
+let L = JSON.parse(localStorage.getItem('edubf_gest_v64')||'[]');
+function saveLS(){localStorage.setItem('edubf_gest_v64',JSON.stringify(L));render();}
+function unlock(){if(document.getElementById('code').value.trim()==='2014'){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render();}else alert('Code faux. Mets 2014');}
+function clean(s){return (s||'').replace(/^\d+\.\s*/,'').trim();}
 function doImport(){
-  let txt=document.getElementById('imp').value.trim();
-  if(!txt){alert('La case est vide. Fais d’abord Copier dans l’ancien, puis Coller ici.');return;}
-  let lines=txt.split(/\n/).filter(l=>l.includes('@'));
-  let added=0, deja=0;
-  lines.forEach(l=>{let o=parseLine(l); if(!o) return; if(L.some(x=>x.gmail.toLowerCase()===o.gmail.toLowerCase())){deja++;return;} L.push(o); added++;});
+  let txt=document.getElementById('imp').value;
+  if(!txt.trim()){alert('Case vide. Fais Copier dans ancien, puis Coller ici.');return;}
+  // Découpe par numéro "1. " "2. " ... ou par ligne si pas de numéro
+  let parts = txt.split(/\n(?=\d+\.\s)/);
+  if(parts.length<2) parts = txt.split(/\n/);
+  let found=0, added=0, deja=0;
+  parts.forEach(raw=>{
+    if(!raw.includes('@')) return;
+    found++;
+    // Enlève le numéro au début
+    let line = raw.replace(/^\s*\d+\.\s*/,'').replace(/\s+/g,' ').trim();
+    let p = line.split('|').map(s=>s.trim()).filter(s=>s!=='');
+    if(p.length<3) return;
+    let gmail = (p.find(x=>x.includes('@'))||'').replace(/^\d+\.\s*/,'').trim();
+    if(!gmail.includes('@')) return;
+    let nom = clean(p[1]||'');
+    let wa = clean(p[2]||'');
+    let eco = clean(p[3]||'');
+    let eduM = line.match(/EDU-[A-Z0-9-]+/i);
+    let telM = line.match(/TEL-[A-Z0-9-]+/i);
+    let edu = eduM?eduM[0].toUpperCase():'';
+    let tel = telM?telM[0].toUpperCase():'';
+    if(!tel){ let m=line.match(/\b\d{4}\b/); if(m && m[0]!=='2026' && m[0]!=='2027') tel=m[0]; }
+    if(L.some(x=>x.gmail.toLowerCase()===gmail.toLowerCase())){deja++;return;}
+    L.push({gmail,nom,wa,eco,tel,edu,blocked:false,created:Date.now()});
+    added++;
+  });
   saveLS();
-  document.getElementById('msg').textContent='✅ '+added+' personnes importées. '+deja+' déjà là. Vérifie en bas : tu dois voir '+L.length+' personnes.';
+  document.getElementById('msg').textContent='✅ J’ai trouvé '+found+' lignes avec @. '+added+' importées. '+deja+' déjà là. Total : '+L.length;
   document.getElementById('imp').value='';
-  alert(added+' personnes importées. Total : '+L.length);
+  alert('J’ai trouvé '+found+' lignes.\nImportées : '+added+'\nTotal maintenant : '+L.length);
 }
-function addOne(){let o={gmail:clean(document.getElementById('g').value),nom:clean(document.getElementById('n').value),wa:clean(document.getElementById('w').value),eco:clean(document.getElementById('ec').value),tel:clean(document.getElementById('ct').value),edu:clean(document.getElementById('ce').value),blocked:false,created:Date.now()}; if(!o.gmail.includes('@')){alert('Mets un Gmail avec @');return;} L.push(o); saveLS(); alert('Ajouté : '+o.nom);}
-function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V63.txt'; a.click(); alert('Liste téléchargée. Garde ce fichier.');}
+function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V64.txt'; a.click(); alert('Liste téléchargée.');}
 function toggle(i){L[i].blocked=!L[i].blocked; saveLS();}
-function newPhone(i){let code='EDU-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].edu=code; L[i].tel=String(Math.floor(1000+Math.random()*9000)); L[i].blocked=false; saveLS(); alert('NOUVEAU CODE pour '+L[i].nom+'\nCode EDU : '+code+'\nCode TEL : '+L[i].tel+'\nDonne ces 2 codes au client, sur son NOUVEAU téléphone.');}
+function newPhone(i){let code='EDU-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].edu=code; L[i].tel='TEL-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].blocked=false; saveLS(); alert('NOUVEAU CODE pour '+L[i].nom+'\nCode EDU : '+code+'\nCode TEL : '+L[i].tel);}
 function del(i){if(confirm('Supprimer '+L[i].nom+' ?')){L.splice(i,1);saveLS();}}
 function render(){
   document.getElementById('t').textContent=L.length;
   document.getElementById('a').textContent=L.filter(x=>!x.blocked).length;
   document.getElementById('b').textContent=L.filter(x=>x.blocked).length;
-  document.getElementById('e').textContent=0;
-  document.getElementById('list').innerHTML=L.map((x,i)=>'<div class="card"><b>'+(i+1)+'. '+x.nom+'</b> '+(x.blocked?'⛔ BLOQUÉ':'✅ ACTIF')+'<br><span class="small">'+x.gmail+' | WhatsApp '+x.wa+' | '+x.eco+'<br>Code TEL : '+(x.tel||'-')+' | Code EDU : '+(x.edu||'-')+'</span><div class="row"><button class="red" onclick="toggle('+i+')">'+(x.blocked?'✅ DÉBLOQUER':'⛔ BLOQUER ANCIEN TÉLÉPHONE')+'</button><button class="green" onclick="newPhone('+i+')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div><button class="grey" onclick="del('+i+')">🗑 Supprimer</button></div>').join('') || '<p class="small">Aucune personne pour le moment. Colle ton ancien registre en haut.</p>';
+  document.getElementById('list').innerHTML=L.map((x,i)=>'<div class="card"><b>'+(i+1)+'. '+x.nom+'</b> '+(x.blocked?'⛔ BLOQUÉ':'✅ ACTIF')+'<br><span class="small">'+x.gmail+' | WhatsApp '+x.wa+' | '+x.eco+'<br>Code TEL : '+(x.tel||'-')+' | Code EDU : '+(x.edu||'-')+'</span><div class="row"><button class="red" onclick="toggle('+i+')">'+(x.blocked?'✅ DÉBLOQUER':'⛔ BLOQUER ANCIEN TÉLÉPHONE')+'</button><button class="green" onclick="newPhone('+i+')">✅ AUTORISER NOUVEAU TÉLÉPHONE</button></div><button class="grey" onclick="del('+i+')">🗑 Supprimer</button></div>').join('') || '<p class="small">Aucune personne. Colle ton ancien registre en haut.</p>';
 }
 render();
 </script></body></html>
