@@ -1,9 +1,11 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V72 - SÉPARÉ - Magique</title>
+<title>Gestionnaire EDUBF V73 - SÉPARÉ - Magique</title>
 <style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}.box2{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}pre{background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:15px}</style></head>
 <body>
-<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V72 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
-<div class="wrap"><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
+<div id="app" style="display:block"><header><h1>🧡 Gestionnaire EDUBF V73 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
+<div class="wrap">
+<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V73 - Si tu ne vois pas V73, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
+<div style="background:#e0f2fe;border:2px solid #0284c7;border-radius:12px;padding:12px;margin-top:10px;text-align:center"><b>🧪 TEST : Appuie ici pour voir si le fichier est nouveau</b><br><button style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;font-size:16px" onclick="testerV73()">🧪 TESTER AVEC EXEMPLE AWA</button><p id="test-msg" style="font-weight:800"></p></div><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
 
 <div class="box"><h3>✨ 1) COLLER LE MESSAGE WHATSAPP DU CLIENT</h3><p>Le client t'a envoyé ses 7 cases par WhatsApp. Tu copies son message, tu colles ici. Le client envoie 7 cases : Gmail, Nom, WhatsApp, École, Code TEL, Code EDU, Mot de passe.</p>
 <textarea id="wa" oninput="repartirAuto()" onpaste="setTimeout(repartir, 400)" placeholder="Colle ici le message WhatsApp du client. Exemple : son Gmail | Son Nom | Son WhatsApp | Son Ecole ..."></textarea>
@@ -39,6 +41,16 @@ var lockTries=0;
 function unlock(){var v=document.getElementById('code').value.trim(); if(v==='2014'){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render();}else{lockTries++; var m=document.getElementById('lock-msg'); if(m) m.textContent='Code faux. Essaie encore. Le code est 2014. Essai '+lockTries+'/2'; if(lockTries>=2){var b=document.getElementById('reset-btn'); if(b) b.style.display='block';} }}
 function resetLock(){document.getElementById('lock').style.display='none';document.getElementById('app').style.display='block';render(); alert('Débloqué. Le code est 2014. Retiens-le.');}
 function clean(s){return (s||'').replace(/^\d+\.\s*/,'').trim();}
+function testerV73(){
+  document.getElementById('g').value='awa25402@gmail.com';
+  document.getElementById('n').value='Ouattara Awa';
+  document.getElementById('w').value='70171879';
+  document.getElementById('ec').value='Sarfalao D';
+  document.getElementById('pw').value='123456';
+  document.getElementById('dt').value=new Date().toISOString().slice(0,10);
+  document.getElementById('test-msg').textContent='✅ TEST OK : les cases sont remplies. Le fichier V73 est bien le nouveau. Maintenant colle le vrai message et appuie sur RÉPARTIR.';
+  alert('TEST OK : cases remplies avec Awa. V73 est bien là.');
+}
 function repartir(){
   var txt=document.getElementById('wa').value.trim();
   if(!txt){alert('Colle d’abord le message WhatsApp du client.');return;}
@@ -110,7 +122,7 @@ function doImport(){
   parts.forEach(raw=>{ if(!raw.includes('@')) return; found++; let line=raw.replace(/^\s*\d+\.\s*/,'').replace(/\s+/g,' ').trim(); let p=line.split('|').map(s=>s.trim()).filter(s=>s!==''); if(p.length<3) return; let gmail=(p.find(x=>x.includes('@'))||'').replace(/^\d+\.\s*/,'').trim(); if(!gmail.includes('@')) return; let eduM=line.match(/EDU-[A-Z0-9-]+/i); let telM=line.match(/TEL-[A-Z0-9-]+/i); let pwM=line.match(/Mot de passe\s*[:=]\s*([^|]+)/i); let o={gmail,nom:clean(p[1]||''),wa:clean(p[2]||''),eco:clean(p[3]||''),tel:telM?telM[0].toUpperCase():'',edu:eduM?eduM[0].toUpperCase():'',pw:pwM?pwM[1].trim():clean(p[6]||''),blocked:false,created:Date.now()}; if(L.some(x=>x.gmail.toLowerCase()===gmail.toLowerCase())) return; L.push(o); added++; });
   saveLS(); document.getElementById('msg').textContent='✅ '+found+' lignes trouvées. '+added+' importées. Total : '+L.length; alert('Importées : '+added+' / Total : '+L.length);
 }
-function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.pw||'',x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V72.txt'; a.click(); alert('Liste téléchargée.');}
+function save(){let txt=L.map(x=>[x.gmail,x.nom,x.wa,x.eco,x.tel,x.edu,x.pw||'',x.blocked?'BLOQUE':'ACTIF'].join(' | ')).join('\n'); let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='EDUBF-registre-V73.txt'; a.click(); alert('Liste téléchargée.');}
 function toggle(i){L[i].blocked=!L[i].blocked; saveLS();}
 function newPhone(i){let code='EDU-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].edu=code; L[i].tel='TEL-'+Math.random().toString(36).slice(2,7).toUpperCase(); L[i].blocked=false; saveLS(); alert('NOUVEAU CODE pour '+L[i].nom+'\nCode EDU : '+code+'\nCode TEL : '+L[i].tel);}
 function del(i){if(confirm('Supprimer '+L[i].nom+' ?')){L.splice(i,1);saveLS();}}
