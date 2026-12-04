@@ -6127,6 +6127,55 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
   setTimeout(v122Nettoyer,1500);
 })();
 </script>
+
+<!-- V124 : plus de bouton flottant. Boutons à leur place : Bulletins + Cartes -->
+<style>#v121-fab,#v121-modal{display:none!important}</style>
+<script>
+(function(){
+  function elevesDe(cid){ try{return (typeof EL!=='undefined'?EL:[]).filter(function(e){return String(e.cid)===String(cid)})}catch(e){return[]} }
+  function remplir(sel, cid){ if(!sel) return; var es=elevesDe(cid); sel.innerHTML='<option value="">— Choisir l’élève —</option>'+es.map(function(e){return '<option value="'+e.id+'">'+e.nom+' '+e.pre+'</option>'}).join(''); }
+  function classeDe(cid){ try{return (typeof CL!=='undefined'?CL:[]).find(function(c){return String(c.id)===String(cid)})}catch(e){return null} }
+  function eleveDe(eid){ try{return (typeof EL!=='undefined'?EL:[]).find(function(e){return String(e.id)===String(eid)})}catch(e){return null} }
+  document.addEventListener('DOMContentLoaded', function(){
+    // enlève le bouton flottant s'il apparaît
+    setInterval(function(){ var f=document.getElementById('v121-fab'); if(f) f.remove(); }, 500);
+    /* --- 1) DANS BULLETINS : Imprimer 1 seul bulletin --- */
+    var bull=document.getElementById('s-bulletins');
+    if(bull && !document.getElementById('v124-bull')){
+      var box=document.createElement('div'); box.id='v124-bull'; box.className='card';
+      box.style.cssText='border:2px solid #0a6b2e;background:#eaf7ee';
+      box.innerHTML='<h3 style="margin:0 0 8px">🖨️ Imprimer 1 seul bulletin</h3><p style="font-size:13px;color:#555;margin:0 0 8px">Choisis la classe et l’élève. Ça n’imprime que lui.</p>'
+        +'<div class="fg"><label>Classe</label><select id="v124-b-classe"></select></div>'
+        +'<div class="fg"><label>Élève</label><select id="v124-b-eleve"><option value="">— D’abord la classe —</option></select></div>'
+        +'<div class="fg"><label>Trimestre</label><select id="v124-b-tri"><option value="1">1er trimestre</option><option value="2">2ème trimestre</option><option value="3">3ème trimestre</option></select></div>'
+        +'<button class="bp" id="v124-b-tri-btn" style="margin-top:8px">🖨️ Imprimer ce bulletin seulement</button>'
+        +'<button class="bp2" id="v124-b-ann-btn" style="margin-top:8px">🖨️ Imprimer son bulletin annuel seulement</button>';
+      var header=bull.querySelector('.ph'); if(header) header.insertAdjacentElement('afterend', box); else bull.prepend(box);
+      var cs=document.getElementById('v124-b-classe');
+      try{ cs.innerHTML='<option value="">— Choisir la classe —</option>'+CL.map(function(c){return '<option value="'+c.id+'">'+c.nom+'</option>'}).join(''); }catch(e){}
+      cs.onchange=function(){ remplir(document.getElementById('v124-b-eleve'), cs.value); };
+      document.getElementById('v124-b-tri-btn').onclick=function(){ var cid=cs.value, eid=document.getElementById('v124-b-eleve').value, tr=document.getElementById('v124-b-tri').value; if(!cid||!eid){alert('Choisis la classe et l’élève.');return;} PB(eid,cid,tr); };
+      document.getElementById('v124-b-ann-btn').onclick=function(){ var cid=cs.value, eid=document.getElementById('v124-b-eleve').value; if(!cid||!eid){alert('Choisis la classe et l’élève.');return;} printBulletinAnnuelIndividuel(eid,cid); };
+    }
+    /* --- 2) DANS CARTES : Imprimer 1 seule carte --- */
+    var cartes=document.getElementById('s-cartes');
+    if(cartes && !document.getElementById('v124-carte')){
+      var box2=document.createElement('div'); box2.id='v124-carte'; box2.className='card';
+      box2.style.cssText='border:2px solid #0a6b2e;background:#eaf7ee';
+      box2.innerHTML='<h3 style="margin:0 0 8px">🪪 Imprimer 1 seule carte</h3><p style="font-size:13px;color:#555;margin:0 0 8px">Choisis la classe et l’élève. Ça n’imprime que sa carte.</p>'
+        +'<div class="fg"><label>Classe</label><select id="v124-c-classe"></select></div>'
+        +'<div class="fg"><label>Élève</label><select id="v124-c-eleve"><option value="">— D’abord la classe —</option></select></div>'
+        +'<button class="bp" id="v124-c-btn" style="margin-top:8px">🪪 Imprimer cette carte seulement</button>';
+      var firstCard=cartes.querySelector('.card'); if(firstCard) firstCard.insertAdjacentElement('afterend', box2); else cartes.appendChild(box2);
+      var cs2=document.getElementById('v124-c-classe');
+      try{ cs2.innerHTML='<option value="">— Choisir la classe —</option>'+CL.map(function(c){return '<option value="'+c.id+'">'+c.nom+'</option>'}).join(''); }catch(e){}
+      cs2.onchange=function(){ remplir(document.getElementById('v124-c-eleve'), cs2.value); };
+      document.getElementById('v124-c-btn').onclick=function(){ var cid=cs2.value, eid=document.getElementById('v124-c-eleve').value; if(!cid||!eid){alert('Choisis la classe et l’élève.');return;} var e=eleveDe(eid), cl=classeDe(cid); var an=(document.getElementById('can')&&document.getElementById('can').value)||(typeof PA!=='undefined'&&PA.annee)||''; BPC([e],cl,an); };
+    }
+  });
+})();
+</script>
+
 </body>
 
 
