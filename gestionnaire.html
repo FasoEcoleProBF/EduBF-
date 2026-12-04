@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestionnaire EDUBF V77 - SÉPARÉ - Magique</title>
+<title>Gestionnaire EDUBF V78 - SÉPARÉ - Magique</title>
 <style>body{font-family:Arial,sans-serif;margin:0;background:#fff7ed}header{background:#f97316;color:#fff;padding:16px}header h1{margin:0;font-size:22px}.wrap{padding:12px}.stats{display:flex;gap:8px}.stat{flex:1;background:#fff;border:1px solid #fed7aa;border-radius:10px;text-align:center;padding:10px}.stat b{font-size:22px;display:block}.box{background:#fef3c7;border:2px solid #f59e0b;border-radius:14px;padding:12px;margin-top:12px}.box2{background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:12px;margin-top:12px}textarea{width:100%;height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;box-sizing:border-box;font-size:15px}button{border:0;border-radius:10px;padding:13px 10px;font-weight:800;cursor:pointer;width:100%;margin-top:10px;font-size:16px}.orange{background:#f97316;color:#fff}.grey{background:#e5e7eb}.green{background:#16a34a;color:#fff}.red{background:#dc2626;color:#fff}.blue{background:#2563eb;color:#fff}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;margin-top:10px}.row{display:flex;gap:8px}.row button{flex:1}.small{font-size:13px;color:#555}input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;box-sizing:border-box;margin-top:8px}label{font-weight:700}.lock{max-width:480px;margin:60px auto;background:#fff;border:2px solid #f97316;border-radius:16px;padding:20px;text-align:center}pre{background:#fff;border:1px solid #ccc;border-radius:10px;padding:10px;white-space:pre-wrap;font-size:15px}</style></head>
 <body>
 <div id="lock" class="lock"><h2>🔒 Gestionnaire EDUBF</h2><p>Mets ton code pour ouvrir.<br>Seul toi connais ce code.</p><input id="code" inputmode="numeric" placeholder="Code"><button class="orange" onclick="unlock()">🔓 OUVRIR LE GESTIONNAIRE</button><p id="lock-msg" class="small"></p><button class="grey" id="reset-btn" style="display:none" onclick="resetLock()">J’ai oublié - Débloquer</button></div>
-<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V77 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
+<div id="app" style="display:none"><header><h1>🧡 Gestionnaire EDUBF V78 - SÉPARÉ - Magique</h1><p>1. Le client remplit les cases et t'envoie par WhatsApp. 2. Tu colles ici. 3. Ça se répartit tout seul. 4. Tu génères le code EDU. 5. Tu renvoies par WhatsApp.</p></header>
 <div class="wrap">
-<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V77 - Si tu ne vois pas V77, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
+<div style="background:#ffcc00;border:3px solid #000;border-radius:12px;padding:12px;text-align:center;font-weight:900;font-size:18px">⚠️ TU ES SUR V78 - Si tu ne vois pas V78, c\'est l\'ancien fichier en cache. Ferme Chrome et rouvre avec ?v=73</div>
 <div style="background:#e0f2fe;border:2px solid #0284c7;border-radius:12px;padding:12px;margin-top:10px;text-align:center"><b>🧪 TEST : Appuie ici pour voir si le fichier est nouveau</b><br><button style="width:100%;margin-top:8px;padding:14px;border:0;border-radius:10px;background:#0284c7;color:#fff;font-weight:900;font-size:16px" onclick="testerV74()">🧪 TESTER AVEC EXEMPLE AWA</button><p id="test-msg" style="font-weight:800"></p></div><div class="stats"><div class="stat"><b id="t">0</b>Total</div><div class="stat"><b id="a">0</b>Actives</div><div class="stat"><b id="b">0</b>Bloquées</div><div class="stat"><b id="e">0</b>Expirées</div></div>
 
 <div class="box"><h3>✨ 1) COLLER LE MESSAGE WHATSAPP DU CLIENT</h3><p>Le client t'a envoyé ses 7 cases par WhatsApp. Tu copies son message, tu colles ici. Le client envoie 7 cases : Gmail, Nom, WhatsApp, École, Code TEL, Code EDU, Mot de passe.</p>
@@ -105,6 +105,18 @@ function generer(){
   var dateCode=dtVal.replace(/-/g,'');
   var gm=(document.getElementById('g').value||'').trim().toLowerCase();
   if(!gm || gm.indexOf('@')<0){ alert('Mets d\'abord le Gmail du client dans la case 1. Le code dépend du Gmail.'); return; }
+  // V78 : si ce Gmail a déjà une licence, on NE génère PAS un nouveau code. On montre l'ancien.
+  try{
+    var dejaG=null;
+    if(typeof L!=='undefined' && L){ for(var gi=0;gi<L.length;gi++){ if((L[gi].gmail||'').toLowerCase()===gm){ dejaG=L[gi]; break; } } }
+    if(dejaG){
+      document.getElementById('ce').value=dejaG.edu||'';
+      document.getElementById('ct').value=dejaG.tel||'';
+      document.getElementById('msg2').textContent='⛔ Ce Gmail a déjà une licence. Ancien Code EDU : '+(dejaG.edu||'')+' | Ancien Code TEL : '+(dejaG.tel||'')+' - Pas de nouveau code.';
+      alert('⛔ Ce Gmail a déjà une licence.\nPas de nouveau code.\nAncien Code EDU : '+(dejaG.edu||'')+'\nAncien Code TEL : '+(dejaG.tel||''));
+      return;
+    }
+  }catch(e){}
   // V77 : code lié au Gmail, même calcul que EDUBF. Un code au hasard ne marche plus.
   var SEL=[69,100,117,66,70,45,50,48,50,54,45,83,69,67,85,82,69,45,118,52,56];
   var selStr=SEL.map(function(c){return String.fromCharCode(c)}).join('');
