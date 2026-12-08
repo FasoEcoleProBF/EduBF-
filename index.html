@@ -5537,9 +5537,15 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6107,9 +6113,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6220,9 +6232,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6333,9 +6351,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6470,9 +6494,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6660,9 +6690,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6773,9 +6809,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -6886,9 +6928,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
@@ -7126,9 +7174,15 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
         +'</div>'
         +'<div style="flex:1;overflow:auto;padding:10px;background:#eee"><div id="edubf-final-doc" style="background:#fff;padding:10px"></div></div>';
       document.body.appendChild(overlay);
-      // Affiche le document (on enlève les boutons Imprimer internes du HTML pour éviter les doubles print)
+      // Affiche le document dans un iframe : sinon le code du fichier apparaît en bas
       var docDiv=document.getElementById('edubf-final-doc');
-      try{ docDiv.innerHTML = html.replace(/<button[^>]*>.*?<\/button>/gi,''); }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
+      try{
+        docDiv.innerHTML='';
+        var fr=document.createElement('iframe');
+        fr.style.cssText='width:100%;height:70vh;border:0;background:#fff';
+        docDiv.appendChild(fr);
+        var d2=fr.contentWindow.document; d2.open(); d2.write(html); d2.close();
+      }catch(e){ docDiv.textContent = 'Document prêt. Touche Télécharger.'; }
       function telecharger(){
         try{
           var blob=new Blob([html],{type:'text/html;charset=utf-8'});
