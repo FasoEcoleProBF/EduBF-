@@ -6293,6 +6293,70 @@ document.addEventListener('DOMContentLoaded', function(){ setTimeout(window.V118
   console.log('EDUBF V124 impression corrigée : plus de retour à l\'accueil');
 })();
 </script>
+
+<!-- ===== FIX V4 : bouton Imprimer réagit toujours, même en APK ===== -->
+<script>
+(function(){
+  // Si Imprimer ne réagit pas, c'est que OP est bloqué. On force l'affichage.
+  function forcePanel(html, title){
+    try{
+      var old=document.getElementById('edubf-final-panel'); if(old) old.remove();
+      var panel=document.createElement('div'); panel.id='edubf-final-panel';
+      panel.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff;border-top:3px solid #ff7a00;padding:12px;box-shadow:0 -4px 20px rgba(0,0,0,.3);max-height:85vh;overflow:auto';
+      panel.innerHTML='<div style="font-weight:700;text-align:center">Document prêt : '+(title||'document')+'</div><div style="text-align:center;color:#666;font-size:13px;margin:4px 0 10px">Touche Télécharger, puis Partager / Imprimer</div><div style="display:flex;gap:8px"><button id="edubf-dl" style="flex:1;background:#ff7a00;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700">⬇ Télécharger</button><button id="edubf-share" style="flex:1;background:#0b7a3e;color:#fff;border:0;padding:12px;border-radius:10px;font-weight:700">📤 Partager / Imprimer</button></div><button id="edubf-close" style="width:100%;margin-top:8px;background:#eee;border:0;padding:10px;border-radius:10px">⬅ Retour</button><div id="edubf-doc2" style="margin-top:10px"></div>';
+      document.body.appendChild(panel);
+      var doc=document.getElementById('edubf-doc2');
+      try{ var fr=document.createElement('iframe'); fr.style.cssText='width:100%;height:45vh;border:1px solid #ddd;background:#fff'; doc.appendChild(fr); var d=fr.contentWindow.document; d.open(); d.write(html||'<p>Document prêt</p>'); d.close(); }catch(e){}
+      document.getElementById('edubf-close').onclick=function(){ panel.remove(); };
+      document.getElementById('edubf-dl').onclick=function(){ try{ window.EDUBF_safePrint(html,title); }catch(e){} };
+      document.getElementById('edubf-share').onclick=function(){ try{ window.EDUBF_safePrint(html,title); }catch(e){} };
+      // Téléchargement direct aussi, au cas où safePrint est bloqué
+      try{
+        var blob=new Blob([html||''],{type:'text/html'}); var url=URL.createObjectURL(blob);
+        document.getElementById('edubf-dl').onclick=function(){ var a=document.createElement('a'); a.href=url; a.download=(title||'document').replace(/[^\wÀ-ÿ\- ]/gi,'_')+'.html'; document.body.appendChild(a); a.click(); a.remove(); };
+      }catch(e){}
+    }catch(e){}
+  }
+  // 1) On intercepte TOUS les clics sur un bouton qui contient Imprimer / Générer / Print
+  document.addEventListener('click', function(ev){
+    try{
+      var el=ev.target; while(el && el.tagName!=='BUTTON' && el.tagName!=='A'){ el=el.parentNode; } if(!el) return;
+      var txt=(el.textContent||'').toLowerCase();
+      if(txt.indexOf('imprimer')>=0 || txt.indexOf('print')>=0){
+        // Laisse d'abord l'ancien code essayer, puis si rien ne s'affiche en 800ms, on force
+        setTimeout(function(){
+          if(!document.getElementById('edubf-final-panel') && !document.getElementById('edubf-print-panel')){
+            // On essaie de récupérer le dernier HTML généré s'il existe
+            var last=window.EDUBF_lastHtml||'';
+            if(last) forcePanel(last, window.EDUBF_lastTitle||'document');
+            else {
+              // Dernier secours : message visible, pour ne plus avoir "pas de réaction"
+              var m=document.createElement('div'); m.style.cssText='position:fixed;left:10px;right:10px;bottom:80px;z-index:99999;background:#111;color:#fff;padding:14px;border-radius:12px;text-align:center';
+              m.textContent='Touche de nouveau Générer, puis Imprimer. Si ça ne vient pas, ferme et rouvre la rubrique.';
+              document.body.appendChild(m); setTimeout(function(){ m.remove(); },3500);
+            }
+          }
+        },800);
+      }
+    }catch(e){}
+  }, true);
+  // 2) On mémorise le HTML quand OP est appelé, pour pouvoir le ré-afficher
+  try{
+    var origOP=window.OP;
+    // OP sera redéfini plus tard, on surveille via un intervalle léger
+    setInterval(function(){
+      try{
+        if(window.OP && !window.OP.__v4){
+          var prev=window.OP; var wrapped=function(html,title){ try{ window.EDUBF_lastHtml=html; window.EDUBF_lastTitle=title; }catch(e){} try{ return prev(html,title); }catch(e){ forcePanel(html,title); } };
+          wrapped.__v4=true; window.OP=wrapped;
+        }
+      }catch(e){}
+    },500);
+  }catch(e){}
+  console.log('EDUBF V4 : bouton Imprimer forcé');
+})();
+</script>
+
 </body>
 
 
